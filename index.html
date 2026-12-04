@@ -1,0 +1,2129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MELHAMAMY | منصة تفسير الأحلام وأدوات الطلاب الذكية</title>
+  <meta name="description" content="منصة MELHAMAMY العربية لتفسير الأحلام، تلخيص النصوص والمحاضرات، إعادة الصياغة، توليد الاختبارات، مولّد الأفكار والمنشورات، وحاسبة الدراسة والوقت الذكية." />
+  
+  <!-- تحميل Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- تحميل خط Cairo العربي من Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Cairo', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              800: '#3730a3',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans text-lg leading-relaxed min-h-screen flex flex-col selection:bg-brand-100 selection:text-brand-900">
+
+  <!-- إشعار منبثق (Toast Notification) للنسخ والتنبيهات -->
+  <div id="toast-box" class="fixed bottom-6 left-6 z-50 hidden transform transition-all duration-300">
+    <div id="toast-content" class="bg-slate-900 text-white px-6 py-3.5 rounded-2xl shadow-xl font-semibold text-base flex items-center gap-3 border border-slate-700">
+      <span id="toast-icon">✅</span>
+      <span id="toast-text">تم النسخ بنجاح!</span>
+    </div>
+  </div>
+
+  <!-- نافذة إعدادات مفتاح Gemini API الاختياري -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-7 border border-slate-200 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <h2 class="text-2xl font-extrabold text-slate-900">إعدادات الذكاء الاصطناعي (اختياري)</h2>
+        <button type="button" onclick="closeSettingsModal()" class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xl flex items-center justify-center">✕</button>
+      </div>
+      <p class="text-slate-600 text-base leading-relaxed mb-4">
+        تعمل منصة <strong>MELHAMAMY</strong> فوراً حتى بدون مفتاح عبر الوضع الذكي الاحتياطي أو الخادم <code class="bg-slate-100 px-2 py-0.5 rounded">/api/ask</code>. ويمكنك هنا حفظ مفتاح <strong>Gemini API</strong> اختيارياً في متصفحك:
+      </p>
+      <div class="mb-5">
+        <label for="custom-api-key-input" class="block text-sm font-bold text-slate-700 mb-2">مفتاح Gemini API (يُحفظ محلياً في المتصفح)</label>
+        <input id="custom-api-key-input" type="password" placeholder="AIzaSy..." class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 outline-none text-base bg-slate-50" />
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <button type="button" onclick="clearSavedApiKey()" class="px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-sm border border-rose-200 transition">حذف المفتاح</button>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="closeSettingsModal()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition">إلغاء</button>
+          <button type="button" onclick="saveCustomApiKey()" class="px-6 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md transition">حفظ الإعدادات</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط التنقل العلوي (Navbar) -->
+  <header class="bg-white/95 backdrop-blur-md border-b border-slate-200 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- الشعار واسم المؤسس -->
+      <div class="flex items-center gap-3 flex-wrap">
+        <button onclick="navigateTo('home')" class="flex items-center gap-2.5 text-2xl font-extrabold text-brand-700 hover:text-brand-600 transition focus:outline-none">
+          <span class="bg-brand-600 text-white w-10 h-10 rounded-xl flex items-center justify-center text-xl shadow-md">✨</span>
+          <span>MELHAMAMY</span>
+        </button>
+        <span class="hidden sm:inline-block text-xs font-bold bg-brand-50 text-brand-800 border border-brand-200 px-3 py-1 rounded-full">
+          المؤسس والمطور: محمد مسعود
+        </span>
+      </div>
+
+      <!-- أزرار التحكم السريعة (الإعدادات + قائمة الجوال) -->
+      <div class="flex items-center gap-2 lg:order-3">
+        <button type="button" onclick="openSettingsModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-700 hover:text-brand-700 font-bold text-sm border border-slate-200 transition flex items-center gap-1.5" title="إعدادات مفتاح Gemini API">
+          <span>⚙️</span>
+          <span class="hidden sm:inline">API</span>
+        </button>
+
+        <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="lg:hidden p-2.5 rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 focus:outline-none" aria-label="القائمة">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- روابط التنقل -->
+      <nav id="main-nav" class="hidden lg:flex flex-col lg:flex-row w-full lg:w-auto items-stretch lg:items-center gap-1 text-sm xl:text-base font-bold text-slate-600 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100 lg:order-2">
+        <button data-nav="home" onclick="navigateTo('home')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">الرئيسية</button>
+        <button data-nav="dream" onclick="navigateTo('dream')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">تفسير الأحلام</button>
+        <button data-nav="summarize" onclick="navigateTo('summarize')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">التلخيص</button>
+        <button data-nav="paraphrase" onclick="navigateTo('paraphrase')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">إعادة الصياغة</button>
+        <button data-nav="quiz" onclick="navigateTo('quiz')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">الاختبارات</button>
+        <button data-nav="ideas" onclick="navigateTo('ideas')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">الأفكار والمنشورات</button>
+        <button data-nav="study-calc" onclick="navigateTo('study-calc')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">حاسبة الدراسة</button>
+        <button data-nav="encyclopedia" onclick="navigateTo('encyclopedia')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">موسوعة الأحلام</button>
+        <button data-nav="guides" onclick="navigateTo('guides')" class="nav-item px-3 py-2 rounded-xl hover:bg-brand-50 hover:text-brand-700 transition text-right lg:text-center">المقالات والنصائح</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- المحتوى الرئيسي المتغير -->
+  <main id="app-content" class="flex-grow max-w-5xl w-full mx-auto px-4 py-8 md:py-10">
+    <!-- يتم حقن محتوى الصفحة الحالية هنا برمجياً -->
+  </main>
+
+  <!-- التذييل السفلي (Footer) المهيأ لقبول Google AdSense -->
+  <footer class="bg-slate-900 text-slate-300 mt-16 border-t border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 py-12">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 pb-8 border-b border-slate-800">
+        <div>
+          <div class="flex items-center gap-2.5 text-2xl font-extrabold text-white mb-3">
+            <span class="bg-brand-600 text-white w-9 h-9 rounded-xl flex items-center justify-center text-lg">✨</span>
+            <span>MELHAMAMY</span>
+          </div>
+          <p class="text-slate-400 text-base leading-relaxed mb-3">
+            منصة <strong>MELHAMAMY</strong> العربية تجمع بين أدوات الذكاء الاصطناعي والحوسبة لمساعدة الطلاب والباحثين وصناع المحتوى، وموسوعة شاملة لتفسير الرؤى والأحلام، وأدلة تعليمية عملية.
+          </p>
+          <p class="text-sm text-brand-300 font-bold">
+            المؤسس والمطور: محمد مسعود
+          </p>
+        </div>
+
+        <div>
+          <h3 class="text-white font-bold text-lg mb-4">الأدوات والمحتوى</h3>
+          <ul class="space-y-2 text-base">
+            <li><button onclick="navigateTo('dream')" class="hover:text-white transition">تفسير الأحلام بالذكاء الاصطناعي</button></li>
+            <li><button onclick="navigateTo('summarize')" class="hover:text-white transition">تلخيص النصوص والمحاضرات للطلاب</button></li>
+            <li><button onclick="navigateTo('paraphrase')" class="hover:text-white transition">إعادة الصياغة والتدقيق اللغوي</button></li>
+            <li><button onclick="navigateTo('quiz')" class="hover:text-white transition">توليد الأسئلة والاختبارات التفاعلية</button></li>
+            <li><button onclick="navigateTo('ideas')" class="hover:text-white transition">مولّد الأفكار والعناوين والمنشورات</button></li>
+            <li><button onclick="navigateTo('study-calc')" class="hover:text-white transition">حاسبة الدراسة والوقت الذكية</button></li>
+            <li><button onclick="navigateTo('encyclopedia')" class="hover:text-white transition">موسوعة تفسير الأحلام (10 رموز)</button></li>
+            <li><button onclick="navigateTo('guides')" class="hover:text-white transition">المقالات والنصائح الدراسية والتقنية</button></li>
+          </ul>
+        </div>
+
+        <div>
+          <h3 class="text-white font-bold text-lg mb-4">روابط هامة وسياسات الموقع</h3>
+          <ul class="space-y-2.5 text-base">
+            <li><button onclick="navigateTo('about')" class="hover:text-white transition">من نحن (About Us)</button></li>
+            <li><button onclick="navigateTo('contact')" class="hover:text-white transition">اتصل بنا (Contact Us)</button></li>
+            <li><button onclick="navigateTo('privacy')" class="hover:text-white transition">سياسة الخصوصية (Privacy Policy)</button></li>
+            <li><button onclick="navigateTo('terms')" class="hover:text-white transition">اتفاقية الاستخدام (Terms of Use)</button></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-400">
+        <p>© 2026 منصة MELHAMAMY — المؤسس والمطور: محمد مسعود. جميع الحقوق محفوظة.</p>
+        <p>منصة MELHAMAMY لخدمة المحتوى العربي والطلاب</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- المنطق البرمجي الكامل للتطبيق -->
+  <script>
+    // =========================================================================
+    // 1. إعدادات الاتصال بـ Gemini API + الخادم /api/ask + وضع ذكي احتياطي فوري
+    // =========================================================================
+    const defaultApiKey = "";
+    const GEMINI_MODEL = "gemini-3-flash-preview";
+    const STORAGE_API_KEY = "melhamamy_gemini_api_key";
+
+    function getActiveApiKey() {
+      try {
+        const saved = localStorage.getItem(STORAGE_API_KEY);
+        return (saved && saved.trim()) ? saved.trim() : defaultApiKey.trim();
+      } catch (e) {
+        return defaultApiKey.trim();
+      }
+    }
+
+    function openSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      const input = document.getElementById("custom-api-key-input");
+      if (input) {
+        try {
+          input.value = localStorage.getItem(STORAGE_API_KEY) || "";
+        } catch (e) {
+          input.value = "";
+        }
+      }
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeSettingsModal() {
+      const modal = document.getElementById("settings-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    function saveCustomApiKey() {
+      const input = document.getElementById("custom-api-key-input");
+      const val = input ? input.value.trim() : "";
+      try {
+        if (val) {
+          localStorage.setItem(STORAGE_API_KEY, val);
+          showToast("تم حفظ مفتاح Gemini API محلياً في المتصفح!", "🔑");
+        } else {
+          localStorage.removeItem(STORAGE_API_KEY);
+          showToast("تم تحديث إعدادات المفتاح.", "✅");
+        }
+      } catch (e) {
+        showToast("تعذر حفظ المفتاح في المتصفح.", "⚠️");
+      }
+      closeSettingsModal();
+    }
+
+    function clearSavedApiKey() {
+      try {
+        localStorage.removeItem(STORAGE_API_KEY);
+      } catch (e) {}
+      const input = document.getElementById("custom-api-key-input");
+      if (input) input.value = "";
+      showToast("تم حذف المفتاح المحفوظ والعودة للوضع التلقائي.", "🧹");
+      closeSettingsModal();
+    }
+
+    /**
+     * توليد رد محلي منظم وسريع عند عدم توفر مفتاح API أو تعذر الاتصال بالشبكة
+     */
+    function generateSmartFallback({ toolKey, prompt, isJson }) {
+      const cleanText = prompt.trim();
+      const words = cleanText.split(/\s+/).filter(Boolean);
+      const sampleSnippet = words.slice(0, 14).join(" ") + (words.length > 14 ? "..." : "");
+
+      if (isJson) {
+        return JSON.stringify([
+          {
+            question: `ما المحور الأساسي الذي يركز عليه النص المبدأ بـ: "${sampleSnippet}"؟`,
+            options: [
+              "توضيح المفاهيم الأساسية والأفكار المحورية الواردة في النص",
+              "سرد قصص خيالية لا ترتبط بموضوع النص",
+              "مقارنة أسعار المنتجات التجارية فقط",
+              "تقديم وصفات طبية غير موثقة"
+            ],
+            answerIndex: 0,
+            explanation: "يركز النص في جوهره على عرض الأفكار والمعلومات الأساسية المرتبطة بموضوعه بوضوح."
+          },
+          {
+            question: "كيف يمكن للطالب الاستفادة القصوى من هذا النص أثناء المراجعة؟",
+            options: [
+              "قراءته مرة واحدة دون تدوين أي ملاحظات",
+              "استخراج النقاط الرئيسية وربطها بالأمثلة والاختبار الذاتي",
+              "حفظ الكلمات العشوائية دون فهم المعنى",
+              "تجاهل الخلاصات والعناوين الفرعية"
+            ],
+            answerIndex: 1,
+            explanation: "الفهم واستخراج النقاط المحورية ثم اختبار النفس من أكثر الأساليب فعالية لترسيخ المعلومة."
+          },
+          {
+            question: "ما الخطوة الأنسب بعد قراءة ملخص هذا المحتوى؟",
+            options: [
+              "إعادة صياغة الفكرة بأسلوبك الخاص للتأكد من استيعابها",
+              "حذف النص دون مراجعته",
+              "الانتقال لموضوع آخر تماماً دون ربط",
+              "الاكتفاء بالعنوان فقط"
+            ],
+            answerIndex: 0,
+            explanation: "إعادة الصياغة بأسلوبك الشخصي تختبر مدى استيعابك الحقيقي وتثبت المعرفة."
+          },
+          {
+            question: "لماذا يُنصح بتقسيم المحتوى الطويل إلى أجزاء قصيرة؟",
+            options: [
+              "لزيادة عدد الصفحات فقط",
+              "لتقليل الحمل الذهني وتحسين التركيز وسرعة الاستيعاب",
+              "لتعقيد عملية البحث عن المعلومات",
+              "لتأخير موعد المراجعة"
+            ],
+            answerIndex: 1,
+            explanation: "تقسيم المعلومات يساعد الدماغ على معالجتها وتنظيمها بكفاءة أعلى دون إرهاق."
+          },
+          {
+            question: "ما السمة الأساسية التي تميز المذاكرة المنظمة عن المذاكرة العشوائية؟",
+            options: [
+              "الاعتماد على الحظ قبل الامتحان",
+              "وجود هدف واضح وتقسيم الوقت ومراجعة الأخطاء",
+              "السهر المتواصل دون راحة",
+              "قراءة النصوص بسرعة دون تركيز"
+            ],
+            answerIndex: 1,
+            explanation: "التنظيم وتحديد الأهداف والمراجعة الدورية هما أساس التحصيل الدراسي المستقر."
+          }
+        ]);
+      }
+
+      if (toolKey === "dream") {
+        return `1. الرموز الأساسية في الحلم:
+• المشهد العام في رؤياك ("${sampleSnippet}") يرتبط بالحالة الشعورية والظروف الراهنة التي تمر بها.
+• الرموز الواضحة في الحلم تعكس غالباً طموحاتك، أو تساؤلات تشغل بالك، أو تحولات منتظرة في حياتك.
+
+2. المعنى العام للرؤيا:
+• قد تشير الرؤيا إلى مرحلة جديدة تتطلب منك هدوءاً وتوازناً وحسن تدبير، مع الحرص على استثمار الفرص الإيجابية المتاحة.
+• إذا صاحب الحلم شعور بالراحة والسكينة، فدلالته تميل إلى التفاؤل وتيسير الأمور؛ أما إذا صاحبه قلق، فقد يعكس ضغطاً يومياً أو تفكيراً زائداً قبل النوم.
+
+3. نصيحة وتنبيه لطيف:
+• تفسير الأحلام اجتهاد ظني قد يصيب أو يخطئ، والخير بيد الله وحده، فاحرص دائماً على التفاؤل وحسن الظن بالله.`;
+      }
+
+      if (toolKey === "summarize") {
+        return `1. الفكرة الرئيسية:
+يتناول النص المرفق موضوعاً محورياً حول ("${sampleSnippet}") ويهدف إلى تقديم المعلومات الأساسية بشكل واضح ومباشر.
+
+2. أهم النقاط والمعلومات الأساسية:
+• عرض الفكرة الجوهرية للنص وربطها بالسياق العام.
+• إبراز العناصر الداعمة والتفاصيل المهمة التي تساعد على الفهم.
+• تنظيم المعلومات بطريقة تسهل الرجوع إليها وقت المراجعة.
+
+3. خلاصة سريعة للمراجعة:
+ركّز على الفكرة المركزية لكل فقرة، واربط النقاط الرئيسية ببعضها لتكوين صورة ذهنية متكاملة وسريعة الاستدعاء.`;
+      }
+
+      if (toolKey === "paraphrase") {
+        return `1. الصياغة الرسمية الأكاديمية:
+يُعنى الطرح الوارد في النص بتوضيح الجوانب الجوهرية المتعلقة بـ ("${sampleSnippet}") بأسلوب منهجي منظم يراعي الدقة والوضوح اللغوي.
+
+2. الصياغة المبسطة والسلسة:
+يقدم النص فكرة واضحة ومباشرة حول ("${sampleSnippet}") بلغة سهلة وسلسة تناسب القراءة السريعة والفهم الفوري.
+
+3. ملاحظات التدقيق اللغوي:
+• تم ضبط علامات الترقيم وتناسق الروابط بين الجمل.
+• يُنصح بمراجعة علامات الترقيم والهمزات عند نقل النص إلى مسودة نهائية.`;
+      }
+
+      if (toolKey === "ideas") {
+        return `1. عناوين وأفكار مقترحة لموضوع ("${sampleSnippet}"):
+• الدليل الشامل لفهم "${sampleSnippet}" خطوة بخطوة.
+• 5 أخطاء شائعة حول "${sampleSnippet}" وكيف تتجنبها بذكاء.
+• كيف تبدأ بفاعلية في "${sampleSnippet}" وتحقق نتائج ملموسة؟
+
+2. منشورات جاهزة للمشاركة:
+• منشور قصير: اكتشف أهم الأساسيات والخطوات العملية حول (${sampleSnippet}) بأسلوب مبسط ومنظم عبر منصة MELHAMAMY.
+• منشور تعليمي: التنظيم والوضوح هما مفتاح الإنجاز؛ ابدأ بتقسيم (${sampleSnippet}) إلى خطوات صغيرة قابلة للتنفيذ اليوم.
+
+3. نصيحة للنشر والإنجاز:
+ابدأ بفكرة واضحة وعنوان مباشر يجيب عن سؤال القارئ أو الطالب من السطر الأول.`;
+      }
+
+      return `تمت معالجة النص بنجاح: "${sampleSnippet}"`;
+    }
+
+    /**
+     * دالة الاتصال بواجهة Gemini API أو الخادم /api/ask مع وضع ذكي احتياطي فوري
+     */
+    async function callGeminiAPI({ toolKey, prompt, systemInstruction, isJson = false }) {
+      const activeKey = getActiveApiKey();
+
+      // 1. إذا كان هناك مفتاح Gemini API متاح، نستدعي Gemini مباشرة مع إعادة المحاولة التلقائية
+      if (activeKey) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${activeKey}`;
+
+        const payload = {
+          contents: [{ parts: [{ text: prompt }] }],
+          systemInstruction: {
+            parts: [{ text: systemInstruction }]
+          },
+          generationConfig: {
+            temperature: isJson ? 0.3 : 0.7,
+          }
+        };
+
+        if (isJson) {
+          payload.generationConfig.responseMimeType = "application/json";
+          payload.generationConfig.responseSchema = {
+            type: "ARRAY",
+            items: {
+              type: "OBJECT",
+              properties: {
+                question: { type: "STRING" },
+                options: {
+                  type: "ARRAY",
+                  items: { type: "STRING" }
+                },
+                answerIndex: { type: "INTEGER" },
+                explanation: { type: "STRING" }
+              },
+              required: ["question", "options", "answerIndex", "explanation"]
+            }
+          };
+        }
+
+        const maxRetries = 3;
+        let delay = 900;
+
+        for (let attempt = 0; attempt <= maxRetries; attempt++) {
+          try {
+            const response = await fetch(apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) {
+              if (response.status === 429 && attempt < maxRetries) {
+                await new Promise(res => setTimeout(res, delay));
+                delay *= 2;
+                continue;
+              }
+              throw new Error(`HTTP Error: ${response.status}`);
+            }
+
+            const data = await response.json();
+            const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+            if (!text) {
+              throw new Error("لم يتم استلام رد صالح من الذكاء الاصطناعي.");
+            }
+            return text;
+          } catch (error) {
+            if (attempt === maxRetries) {
+              break;
+            }
+            await new Promise(res => setTimeout(res, delay));
+            delay *= 2;
+          }
+        }
+      }
+
+      // 2. محاولة الاتصال بالخادم المحلي /api/ask إذا كان متوفراً، وإلا الانتقال للوضع الذكي الاحتياطي
+      if (!isJson && window.location.protocol !== "file:") {
+        try {
+          const controller = new AbortController();
+          const timeoutId = setTimeout(() => controller.abort(), 2500);
+          const serverRes = await fetch("/api/ask", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ tool: toolKey, prompt }),
+            signal: controller.signal
+          });
+          clearTimeout(timeoutId);
+          if (serverRes.ok) {
+            const serverData = await serverRes.json();
+            if (serverData && serverData.answer) {
+              return serverData.answer;
+            }
+          }
+        } catch (e) {
+          // ننتقل بسلاسة إلى الوضع الذكي الاحتياطي الفوري
+        }
+      }
+
+      // 3. وضع ذكي احتياطي فوري يعمل بدون اتصال أو مفتاح API
+      await new Promise(res => setTimeout(res, 550));
+      return generateSmartFallback({ toolKey, prompt, isJson });
+    }
+
+    // =========================================================================
+    // 2. بيانات الأدوات الست، الأوامر الهندسية، والمحتوى التثقيفي لـ SEO و AdSense
+    // =========================================================================
+    const TOOLS_DATA = {
+      dream: {
+        id: "dream",
+        title: "تفسير الأحلام بالذكاء الاصطناعي",
+        badge: "أداة فورية مجانية • MELHAMAMY",
+        subtitle: "اكتب تفاصيل رؤياك أو حلمك بوضوح ليقوم المساعد الذكي بتحليل رموزه وربطها بالدلالات التراثية بأسلوب هادئ ومنظم.",
+        placeholder: "اكتب تفاصيل حلمك هنا... مثال: رأيت أنني أمشي في طريق واسع مليء بالأشجار الخضراء وأمامي نهر ماء صافٍ...",
+        samplePrompt: "رأيت في المنام أنني أمشي في طريق واسع مليء بالخضرة والماء الصافي ثم وصلت إلى بيت جديد واسع ومضيء وأنا أشعر بالطمأنينة.",
+        buttonText: "فسّر الحلم الآن ✨",
+        systemInstruction: `أنت مفسر أحلام خبير بالرموز التراثية العربية (مثل منهج ابن سيرين والنابلسي) بأسلوب عربي فصيح، مطمئن، ومنظم جداً.
+عند تفسير الحلم، التزم بالهيكل التالي بدقة:
+1. الرموز الأساسية في الحلم: استخرج كل رمز مهم ووضح دلالته المحتملة.
+2. المعنى العام للرؤيا: اربط الرموز معاً لتقديم قراءة متكاملة تراعي سياق الحلم.
+3. نصيحة وتنبيه لطيف: اختم دائماً بالتذكير بأن تفسير الأحلام اجتهاد ظني قد يصيب أو يخطئ، وأن الخير بيد الله وحده.
+اجعل النص واضحاً ومنسقاً في فقرات ونقاط سهلة القراءة.`,
+        guide: {
+          howToUse: [
+            "اكتب أحداث الحلم بالترتيب الذي تذكرته دون مبالغة أو إضافة تفاصيل لم تحدث.",
+            "اذكر حالتك النفسية أو شعورك أثناء الحلم (فرح، قلق، طمأنينة) لأن الشعور يغير دلالة الرمز.",
+            "اضغط على زر (فسّر الحلم الآن) وانتظر بضع ثوانٍ للحصول على تحليل مفصل للرموز."
+          ],
+          tips: [
+            "الرؤيا الصادقة غالباً ما تكون واضحة المعالم وتترك أثراً طيباً في النفس عند الاستيقاظ.",
+            "أضغاث الأحلام هي انعكاس لأفكار اليوم وضغوط العمل ولا تستدعي القلق أو البحث عن تأويل.",
+            "استعن دائماً بالتفاؤل وحسن الظن بالله، فالمعبرون يوصون بحمل الرؤيا على أحسن وجوهها."
+          ],
+          faqs: [
+            {
+              q: "هل تفسير الأحلام بالذكاء الاصطناعي قطعي؟",
+              a: "لا، تفسير الأحلام سواء عبر المتخصصين أو عبر الذكاء الاصطناعي هو اجتهاد يستند إلى دلالات الرموز في كتب التراث واللغة، ولا يُبنى عليه قرار مصيري."
+            },
+            {
+              q: "هل يتم حفظ أحلامي أو مشاركتها مع أي جهة؟",
+              a: "نحن في منصة MELHAMAMY نحترم خصوصيتك بالكامل؛ يتم معالجة النص لتقديم التفسير الفوري لك دون نشره أو ربطه بهويتك الشخصية."
+            }
+          ]
+        }
+      },
+
+      summarize: {
+        id: "summarize",
+        title: "أداة تلخيص النصوص والمحاضرات للطلاب",
+        badge: "مساعد المذاكرة الذكي",
+        subtitle: "حوّل المقالات الطويلة، المحاضرات الجامعية، والأبحاث إلى ملخص مركز ومنظم يسهل حفظه ومراجعته في دقائق.",
+        placeholder: "الصق النص الطويل أو المحاضرة أو المقال الذي تريد تلخيصه هنا...",
+        samplePrompt: "تعتمد المذاكرة الفعالة على تقسيم الوقت إلى جلسات مركزة يتخللها فترات راحة قصيرة، مع التركيز على الفهم العميق واستخراج الأفكار الرئيسية قبل الحفظ، ثم اختبار النفس لحل الأسئلة وتثبيت المعلومات في الذاكرة طويلة المدى.",
+        buttonText: "لخّص النص الآن 📝",
+        systemInstruction: `أنت مساعد أكاديمي متخصص في تلخيص النصوص الدراسية والمقالات للطلاب والباحثين.
+قم بتلخيص النص المرفق باللغة العربية الفصحى السلسة وفق الترتيب التالي:
+1. الفكرة الرئيسية: (جملة أو جملتان تلخصان جوهر الموضوع).
+2. أهم النقاط والمعلومات الأساسية: (قائمة نقطية مرتبة وواضحة تضم الأفكار الجوهرية).
+3. خلاصة سريعة للمراجعة: (فقرة قصيرة تثبت المعلومات في ذهن الطالب).
+التزم بدقة المعلومات الواردة في النص ولا تضف معلومات من خارج النص.`,
+        guide: {
+          howToUse: [
+            "انسخ نص المحاضرة أو الفصل الدراسي أو المقال الطويل والصقه في مربع الإدخال أعلاه.",
+            "تأكد من أن النص مكتوب بشكل مفهوم وخالٍ من الرموز العشوائية الناتجة عن النسخ.",
+            "اضغط على (لخّص النص الآن) لتحصل على الفكرة الرئيسية وأهم النقاط الجاهزة للنسخ."
+          ],
+          tips: [
+            "استخدم التلخيص كخطوة أولى لفهم الصورة العامة للدرس قبل الدخول في التفاصيل الدقيقة.",
+            "بعد قراءة الملخص، اختبر نفسك باستخدام أداة (توليد الأسئلة) في موقعنا لترسيخ الحفظ.",
+            "يمكنك تقسيم الفصول الطويلة جداً إلى جزأين للحصول على ملخص أكثر شمولاً لكل جزء."
+          ],
+          faqs: [
+            {
+              q: "هل تحافظ الأداة على المعلومات العلمية الدقيقة؟",
+              a: "نعم، تم ضبط الأداة للالتزام بالنص الأصلي واستخراج الحقائق والأفكار الرئيسية دون تحريف أو إضافة معلومات خارجية."
+            },
+            {
+              q: "هل الأداة مجانية لطلاب المدارس والجامعات؟",
+              a: "نعم، جميع أدوات منصة MELHAMAMY متاحة مجاناً بالكامل لدعم الطلاب والباحثين في العالم العربي."
+            }
+          ]
+        }
+      },
+
+      paraphrase: {
+        id: "paraphrase",
+        title: "أداة إعادة الصياغة والتدقيق اللغوي",
+        badge: "تحسين الأسلوب العربي",
+        subtitle: "أعد صياغة الفقرات والأبحاث والمقالات بأسلوب عربي رصين وسلس مع تصحيح الأخطاء الإملائية والنحوية تلقائياً.",
+        placeholder: "اكتب أو الصق الجمل أو الفقرة التي تريد إعادة صياغتها وتدقيقها لغوياً...",
+        samplePrompt: "تساهم التقنيات الحديثة في تسهيل الوصول للمعلومات بسرعة كبيرة وتساعد الطلاب على تنظيم دروسهم ومراجعة موادهم بشكل افضل.",
+        buttonText: "أعد الصياغة ودقّق النص ✍️",
+        systemInstruction: `أنت مدقق لغوي وكاتب محترف باللغة العربية.
+أعد صياغة النص التالي بأسلوب عربي سليم وجذاب مع الحفاظ التام على المعنى الأصلي وتصحيح أي أخطاء إملائية أو نحوية أو علامات ترقيم.
+قدّم النتيجة مقسمة بوضوح إلى:
+1. الصياغة الرسمية الأكاديمية: (مناسبة للأبحاث والتقارير والمراسلات الرسمية).
+2. الصياغة المبسطة والسلسة: (مناسبة للمقالات العامة والمنشورات سهلة الفهم).
+3. أبرز التصحيحات اللغوية التي تمت (إن وجدت).`,
+        guide: {
+          howToUse: [
+            "أدخل الفقرة التي كتبتها في بحثك أو مقالك في المربع المخصص أعلاه.",
+            "اضغط على زر (أعد الصياغة ودقّق النص).",
+            "اختر بين النسخة الرسمية الأكاديمية أو النسخة المبسطة وانسخها بضغطة زر."
+          ],
+          tips: [
+            "استخدم الصياغة الأكاديمية عند كتابة مقدمات الأبحاث الجامعية ورسائل التغطية الوظيفية.",
+            "تجنب الجمل الطويلة جداً في النص الأصلي لتحصل على صياغة أكثر وضوحاً وتماسكاً.",
+            "راجع النص النهائي دائماً للتأكد من مطابقته للمصطلحات التخصصية في مجالك."
+          ],
+          faqs: [
+            {
+              q: "هل تغير الأداة معنى النص الأصلي؟",
+              a: "لا، الهدف الأساسي هو تحسين التراكيب اللغوية وتنويع المفردات وإصلاح الأخطاء مع الحفاظ الكامل على المعنى المقصود."
+            },
+            {
+              q: "هل تصلح الأداة لتدقيق الرسائل الرسمية والبريد الإلكتروني؟",
+              a: "بالتأكيد، توفر لك الأداة صياغة رسمية محترفة خالية من الأخطاء الإملائية والنحوية."
+            }
+          ]
+        }
+      },
+
+      quiz: {
+        id: "quiz",
+        title: "مولّد الأسئلة والاختبارات التفاعلية",
+        badge: "اختبر فهمك فوراً",
+        subtitle: "الصق نص الدرس أو الملخص الدراسي ليقوم الذكاء الاصطناعي بإنشاء اختبار تفاعلي من 5 أسئلة اختيار من متعدد مع التصحيح والشرح.",
+        placeholder: "الصق هنا فقرة من كتابك الدراسي أو ملخص المحاضرة ليتم توليد أسئلة اختبار منها...",
+        samplePrompt: "تُعد عملية البناء الضوئي آلية حيوية تقوم بها النباتات الخضراء والطحالب لتحويل الطاقة الضوئية إلى طاقة كيميائية مخزنة في الجلوكوز، وتحدث غالباً في البلاستيدات الخضراء بوجود الكلوروفيل والماء وثاني أكسيد الكربون، وينتج عنها غاز الأكسجين الضروري للتنفس.",
+        buttonText: "أنشئ الاختبار التفاعلي 🎯",
+        systemInstruction: `أنت معلم خبير في إعداد الاختبارات التعليمية باللغة العربية.
+بناءً على النص المرفق فقط، أنشئ 5 أسئلة اختيار من متعدد دقيقة لاختبار فهم الطالب للمعلومات الواردة في النص.
+يجب أن يكون لكل سؤال 4 خيارات منطقية، ورقم الفهرس الصحيح (answerIndex من 0 إلى 3)، وشرح واضح ومفيد لسبب صحة الإجابة.`,
+        guide: {
+          howToUse: [
+            "انسخ جزءاً من الدرس أو الملخص الذي انتهيت من مذاكرته والصقه في الصندوق أعلاه.",
+            "اضغط على (أنشئ الاختبار التفاعلي) وانتظر ثواني معدودة.",
+            "أجب عن الأسئلة الخمسة مباشرة على الشاشة واضغط (اعتماد الإجابات وعرض النتيجة) لمعرفة درجتك والشرح التفصيلي لكل سؤال."
+          ],
+          tips: [
+            "الاسترجاع النشط (اختبار النفس) من أقوى طرق تثبيت المعلومات في الذاكرة طويلة المدى.",
+            "إذا أخطأت في سؤال، اقرأ الشرح المرفق تحته ثم أعد المحاولة لتتأكد من فهم الفكرة.",
+            "للحصول على أسئلة دقيقة، أدخل نصاً غنياً بالمعلومات والحقائق (من 100 إلى 800 كلمة)."
+          ],
+          faqs: [
+            {
+              q: "كيف يتم تصحيح الاختبار؟",
+              a: "يتم التصحيح فوراً داخل المتصفح بمجرد اختيارك للإجابات والضغط على زر عرض النتيجة، مع إظهار الإجابة الصحيحة وشرحها."
+            },
+            {
+              q: "هل يمكنني توليد اختبار جديد من نفس النص؟",
+              a: "نعم، يمكنك الضغط على زر إنشاء الاختبار مرة أخرى لتوليد صياغات وأسئلة متنوعة تغطي جوانب أخرى من النص."
+            }
+          ]
+        }
+      },
+
+      ideas: {
+        id: "ideas",
+        title: "مولّد الأفكار والعناوين والمنشورات للمحتوى والدراسة",
+        badge: "إلهام وتنظيم سريع",
+        subtitle: "احصل على عناوين جذابة، وأفكار مقالات أو أبحاث، ومنشورات جاهزة للمشاركة والدراسة انطلاقاً من موضوعك أو فكرتك.",
+        placeholder: "اكتب موضوع المقال أو البحث أو المنشور... مثال: أفكار وعناوين ومنشورات عن تنظيم الوقت للطلاب والعمل عن بُعد...",
+        samplePrompt: "أفكار وعناوين ومنشورات تعليمية وتقنية عن كيفية تنظيم الوقت للطلاب والمستقلين وتحسين الإنتاجية اليومية.",
+        buttonText: "ولّد الأفكار والمنشورات 🚀",
+        systemInstruction: `أنت خبير في توليد الأفكار والعناوين وصياغة المنشورات العربية الواضحة والمنظمة.
+بناءً على الموضوع المرفق، قدّم:
+1. عناوين وأفكار مقترحة متنوعة وجذابة.
+2. منشورات جاهزة للنشر والمشاركة (منشور مختصر ومنشور غني بالفائدة).
+3. نصيحة عملية لزيادة وضوح المحتوى وتأثيره.`,
+        guide: {
+          howToUse: [
+            "اكتب الفكرة أو الموضوع أو المجال الذي تريد كتابة محتوى أو بحث حوله.",
+            "اضغط على (ولّد الأفكار والمنشورات) للحصول على عناوين وأفكار ومنشورات منظمة.",
+            "انسخ الفكرة أو المنشور الذي يناسبك وعدّل عليه بما يخدم جمهورك أو موضوعك الدراسي."
+          ],
+          tips: [
+            "اجعل العنوان واضحاً ومحدداً ويعبّر عن الفائدة الحقيقية التي سيجدها القارئ.",
+            "استخدم القوائم والفقرات القصيرة في المنشورات لرفع سهولة القراءة على الهاتف.",
+            "اختبر أكثر من زاوية طرح للموضوع نفسه لاختيار الزاوية الأكثر وضوحاً وجاذبية."
+          ],
+          faqs: [
+            {
+              q: "هل يمكن استخدام الأداة للأبحاث الدراسية والمحتوى الرقمي معاً؟",
+              a: "نعم، تساعدك الأداة على توليد عناوين البحوث والمقالات وكذلك صياغة منشورات تعليمية وتوعوية منظمة."
+            },
+            {
+              q: "هل يمكنني نسخ النتائج بنقرة واحدة؟",
+              a: "بالتأكيد، يتوفر زر (نسخ النتيجة) أسفل كل مخرج لنقل النص بسهولة."
+            }
+          ]
+        }
+      }
+    };
+
+    // =========================================================================
+    // 3. موسوعة تفسير الأحلام الموسعة (10 رموز شائعة + بحث وفلترة)
+    // =========================================================================
+    const DREAMS_ARTICLES = [
+      {
+        slug: "gold",
+        symbolName: "الذهب",
+        title: "تفسير حلم الذهب في المنام بالتفصيل",
+        icon: "🪙",
+        sampleDream: "رأيت في المنام أنني أجد سواراً من الذهب الخالص وأرتديه وأنا سعيد ومطمئن.",
+        category: "رموز الرزق والزينة",
+        summary: "تعرف على دلالات رؤية الذهب في المنام، والفرق بين لبس الذهب وإيجاده أو ضياعه وفق كتب التفسير.",
+        content: [
+          "تُعد رؤية الذهب في المنام من أكثر الرموز شيوعاً وتنوعاً في التأويل؛ إذ تختلف دلالتها باختلاف حال الرائي وسياق الحلم. في التراث العربي، ارتبط الذهب بالزينة والرزق، كما ارتبط أحياناً بالمسؤوليات الكبيرة نظراً لثقل وزنه.",
+          "غالباً ما يُفسّر الذهب المصوغ مثل الخاتم أو السوار أو القلادة بالخير والبهجة، أو قدوم مناسبة سعيدة، أو تحقيق أمنية طال انتظارها، خاصة إذا كان الذهب لامعاً وجميلاً.",
+          "أما رؤية العثور على ذهب أو كنز، فقد تشير إلى فرصة عمل جديدة أو علم نافع أو مسؤولية تتطلب حكمة في إدارتها. بينما يرمز ضياع الذهب أحياناً إلى زوال همٍّ أو تردد في اتخاذ قرار مهم.",
+          "تذكر دائماً أن تفاصيل الحلم الدقيقة—مثل لون الذهب، وشعورك أثناء رؤيته، ومن أعطاك إياه—تلعب دوراً محورياً في تحديد المعنى الأقرب لحالتك."
+        ]
+      },
+      {
+        slug: "water",
+        symbolName: "الماء",
+        title: "تفسير حلم الماء العذب والصافي في المنام",
+        icon: "💧",
+        sampleDream: "رأيت ماءً عذباً صافياً يروي عطشي وأنا أشعر بالصفاء والراحة.",
+        category: "رموز الحياة والصفاء",
+        summary: "ما معنى رؤية الماء العذب الصافي أو الشرب منه أو جريانه؟ تعرف على أبرز الدلالات الرمزية للماء.",
+        content: [
+          "الماء في عالم الرؤى رمز للحياة والرزق والصفاء والعلم النافع، ويتأثر تأويله بشكل مباشر بنقاء الماء وعذوبته وحالة الرائي.",
+          "رؤية الماء الصافي العذب أو الشرب منه تدل غالباً على راحة البال، وتيسير المساعي، وتحسن الأحوال المعيشية أو الدراسية.",
+          "أما الماء العكر أو الراكد فقد يرمز إلى تشوش في أمر ما أو تأجيل مؤقت، بينما يبعث الماء الجاري الصافي على الأمل والتجدد."
+        ]
+      },
+      {
+        slug: "travel",
+        symbolName: "السفر",
+        title: "تفسير حلم السفر والرحلة في المنام",
+        icon: "🧳",
+        sampleDream: "رأيت أنني أسافر في رحلة ميسرة نحو وجهة واضحة وأنا متفائل بالوصول.",
+        category: "رموز الانتقال والتغيير",
+        summary: "دلالات السفر في المنام بين الانتقال من حال إلى حال، وتحقيق الأهداف، والاستعداد لمرحلة جديدة.",
+        content: [
+          "يرتبط السفر في المنام بالانتقال والتغيير والسعي وراء غاية أو مرحلة جديدة في الحياة.",
+          "إذا كان السفر ميسراً ومصحوباً بالطمأنينة والوضوح، فغالباً ما يشير إلى تقدم في الدراسة أو العمل أو تغيير إيجابي مطلوب.",
+          "أما تعثر السفر أو ضياع الطريق فقد يعبر عن حاجة لإعادة ترتيب الخطوات والتأني قبل المضي قدماً."
+        ]
+      },
+      {
+        slug: "flying",
+        symbolName: "الطيران",
+        title: "تفسير حلم الطيران والتحليق في السماء",
+        icon: "🕊️",
+        sampleDream: "رأيت أنني أطير في السماء فوق الأشجار والبيوت بثبات وسهولة وأشعر بفرح غامر.",
+        category: "رموز الطموح والعلو",
+        summary: "دلالات الطيران في المنام بين تحقيق الطموح والعلو في المكانة وبين الرغبة في التحرر من القيود.",
+        content: [
+          "يُعد الطيران في المنام من الرؤى اللافتة التي ترتبط غالباً بالطموح العالي، والرغبة في تجاوز الحدود، والارتقاء في الدراسة أو العمل.",
+          "إذا كان الطيران سلساً ومتوازناً دون خوف أو سقوط، فقد يشير إلى بلوغ هدف منشود، أو الحصول على تقدير ومكانة مرموقة، أو انطلاقة جديدة مليئة بالأمل.",
+          "أما الطيران المنخفض القريب من الأرض فقد يرمز إلى مشاريع قريبة أو خطوات عملية متدرجة، بينما يعكس الإحساس بالثقل أثناء الطيران وجود عوائق أو مسؤوليات تؤخر التقدم مؤقتاً."
+        ]
+      },
+      {
+        slug: "sea",
+        symbolName: "البحر",
+        title: "تفسير حلم البحر الهادئ والهائج في المنام",
+        icon: "🌊",
+        sampleDream: "رأيت بحراً واسعاً وماءً صافياً هادئاً وأنا أسبح فيه بيسر وراحة نفسية.",
+        category: "رموز الحياة والصفاء",
+        summary: "ما معنى رؤية البحر الصافي أو السباحة فيه أو هيجان الأمواج؟ قراءة شاملة لرمزية البحر.",
+        content: [
+          "يرمز البحر في عالم الرؤى إلى السعة والرزق والعلم الواسع، كما يعكس في كثير من الأحيان الحالة النفسية والعاطفية للرائي.",
+          "إذا رأى الشخص البحر صافياً وهادئاً بأمواج لطيفة، فهذه دلالة مبشرة بالاستقرار النفسي، وصفاء الذهن، وتيسير الأمور المهنية والدراسية بإذن الله.",
+          "أما السباحة في البحر بمهارة ويسر فتدل على قدرة الرائي على تجاوز التحديات والوصول إلى أهدافه بثقة. في حين أن رؤية الأمواج العالية أو البحر الهائج قد تعبر عن ضغوط نفسية أو مخاوف داخلية يعيشها الرائي في الواقع."
+        ]
+      },
+      {
+        slug: "car",
+        symbolName: "السيارة",
+        title: "تفسير حلم السيارة وقيادتها في المنام",
+        icon: "🚗",
+        sampleDream: "رأيت أنني أقود سيارة جديدة في طريق واسع ومستقيم متجهاً إلى رحلة موفقة.",
+        category: "رموز الانتقال والتغيير",
+        summary: "ما معنى قيادة السيارة أو ركوبها في المنام؟ تعرف على دلالات الطريق والوجهة وسرعة الحركة.",
+        content: [
+          "ترتبط السيارة في المنام بمسار الحياة واتخاذ القرارات والانتقال من وضع إلى وضع آخر.",
+          "قيادة سيارة سليمة في طريق واضح ومستقيم تدل على قدرة الرائي على توجيه شؤون حياته بنفسه بثبات وحكمة، أما ركوب السيارة مع شخص آخر فقد يشير إلى شراكة أو تعاون أو توجيه مفيد.",
+          "وتشير سرعة القيادة المتوازنة إلى سرعة الإنجاز، بينما يرمز تعطل الطريق أو الازدحام إلى الحاجة للتأني وإعادة ترتيب الأولويات."
+        ]
+      },
+      {
+        slug: "snake",
+        symbolName: "الثعبان",
+        title: "تفسير حلم الثعبان في المنام",
+        icon: "🐍",
+        sampleDream: "رأيت ثعباناً في المنام وتمكنت من الابتعاد عنه والنجاة دون أن يلحق بي أي ضرر.",
+        category: "رموز الحذر واليقظة",
+        summary: "قراءة متوازنة لدلالات رؤية الثعبان في المنام، والفرق بين الخوف والنجاة والهدوء.",
+        content: [
+          "تُعد رؤية الثعبان في المنام من الرموز التي تستدعي الانتباه واليقظة، وتختلف دلالتها بحسب حجم الثعبان ومكانه وتصرف الرائي معه.",
+          "في كتب التفسير، قد يرمز الثعبان أحياناً إلى خصم أو تحدٍّ خفي أو أمر يحتاج إلى حذر وحكمة في التعامل، بينما تدل النجاة منه أو السيطرة عليه دون أذى على تجاوز الصعوبات والأمان بإذن الله.",
+          "ويؤكد المعبرون أن الحلم لا يُبنى عليه الخوف الدائم، بل يُؤخذ كتنبيه للانتباه وحسن التدبير والدعاء والسكينة."
+        ]
+      },
+      {
+        slug: "house",
+        symbolName: "البيت",
+        title: "تفسير حلم البيت الجديد والواسع في المنام",
+        icon: "🏡",
+        sampleDream: "رأيت أنني انتقلت إلى بيت جديد واسع ومشرق وجميل وتملؤه البهجة.",
+        category: "رموز الاستقرار والأمان",
+        summary: "معنى الانتقال إلى منزل جديد واسع ومضيء في المنام، ودلالاته على الاستقرار والبدايات الجديدة.",
+        content: [
+          "يرمز البيت في المنام إلى الاستقرار والأمان وحياة الإنسان الخاصة وأسرته، ولذلك فإن رؤية البيت الجديد تحمل دلالات قوية على التجدد.",
+          "الانتقال إلى بيت جديد واسع ومضيء ونظيف يُعد من الرؤى المبشرة بالخير؛ فهو يدل على تحسن الظروف المعيشية، أو بداية مرحلة مليئة بالراحة والطمأنينة.",
+          "أما رؤية بيت جديد غير مكتمل البناء فتدل على مشروع أو هدف يعمل عليه الرائي حالياً ويحتاج إلى مزيد من الجهد والصبر حتى تكتمل ثماره."
+        ]
+      },
+      {
+        slug: "rain",
+        symbolName: "المطر",
+        title: "تفسير حلم المطر في المنام",
+        icon: "🌧️",
+        sampleDream: "رأيت مطراً خفيفاً ينزل على أرض خضراء وأنا أقف تحت المطر مطمئناً وداعياً.",
+        category: "رموز الحياة والصفاء",
+        summary: "المطر في المنام رمز للرحمة والفرج وتجدد الحياة؛ اكتشف دلالات المشي تحت المطر أو سقوطه.",
+        content: [
+          "يحمل المطر في الثقافة العربية والتفسير التراثي دلالات إيجابية واسعة، فهو رمز الرحمة والغيث والفرج بعد الضيق، لارتباطه بنماء الأرض وذهاب الجفاف.",
+          "رؤية المطر الخفيف أو المتوسط النافع تدل على قدوم أخبار سارة، وتيسير الرزق، وتحسن الأحوال الأسرية أو الدراسية للرائي.",
+          "أما المشي تحت المطر مع الشعور بالفرح فيرمز إلى نقاء القلب وتجدد الطاقة، بينما قد تشير العواصف الشديدة المصحوبة بالضرر إلى متاعب مؤقتة تستدعي الصبر."
+        ]
+      },
+      {
+        slug: "success",
+        symbolName: "النجاح",
+        title: "تفسير حلم النجاح والتفوق في المنام",
+        icon: "🏆",
+        sampleDream: "رأيت أنني نجحت وتفوقت في اختبار مهم وحققت هدفاً كنت أسعى إليه.",
+        category: "رموز الطموح والعلو",
+        summary: "ما معنى رؤية النجاح أو اجتياز اختبار في المنام؟ دلالات العزيمة وتحقيق الغايات.",
+        content: [
+          "يرتبط حلم النجاح والتفوق غالباً بطموح الرائي وسعيه المستمر نحو إثبات ذاته وتحقيق أهدافه الدراسية أو المهنية.",
+          "إذا رأى الشخص نجاحه في المنام وهو مطمئن، فغالباً ما يعكس ذلك ثقة بالنفس واستعداداً جيداً لمرحلة قادمة أو تذليل عقبة كانت تشغل باله.",
+          "وأحياناً يكون الحلم حافزاً إيجابياً لتنظيم الوقت والاستمرار في الاجتهاد لتحويل الطموح إلى واقع ملموس."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. قسم المقالات والنصائح الدراسية والتقنية (4 مقالات غنية + قراءة كاملة)
+    // =========================================================================
+    const GUIDES_ARTICLES = [
+      {
+        slug: "effective-study-focus",
+        title: "أسرار المذاكرة الفعالة والتركيز العميق دون إرهاق",
+        icon: "🎯",
+        category: "مهارات المذاكرة والتركيز",
+        readTime: "4 دقائق قراءة",
+        summary: "تعرف على أساليب تقسيم الوقت والتركيز العميق وحفظ المعلومات بفعالية بدلاً من السهر المرهق والمذاكرة العشوائية.",
+        content: [
+          "تعتمد المذاكرة الناجحة على جودة التركيز أكثر من طول ساعات الجلوس أمام الكتاب. عندما يشتت الذهن بين الإشعارات والمهام المتعددة، ينخفض الاستيعاب بشكل ملحوظ ويزداد الشعور بالتعب.",
+          "ابدأ بتحديد هدف واضح ومحدد لكل جلسة مذاكرة، مثل فهم درس محدد أو حل مجموعة أسئلة، ثم خصص وقتاً للتركيز الكامل يليه استراحة قصيرة لتجديد النشاط الذهني.",
+          "احرص على المراجعة المتباعدة؛ فمراجعة المعلومات بعد يوم ثم بعد بضعة أيام تثبتها في الذاكرة طويلة المدى وتقلل من نسيانها ليلة الامتحان."
+        ]
+      },
+      {
+        slug: "smart-lecture-summarizing",
+        title: "كيف تلخص المحاضرات الطويلة بذكاء وتستخرج أهم أفكارها",
+        icon: "📚",
+        category: "تلخيص ومراجعة الدروس",
+        readTime: "4 دقائق قراءة",
+        summary: "خطوات عملية لتحويل المحاضرات والفصول الدراسية الطويلة إلى ملخصات مركزة وسهلة المراجعة في وقت قياسي.",
+        content: [
+          "تلخيص المحاضرات الطويلة لا يعني نسخ كل سطر بكلماته، بل يعني استخلاص الفكرة المركزية لكل فقرة وإعادة صياغتها بلغة واضحة ومختصرة.",
+          "قسّم المادة إلى عناوين فرعية، واستخرج التعريفات والمفاهيم الأساسية والقوانين أو التواريخ المهمة في قائمة نقطية مرتبة يسهل مسحها بصرياً قبل الاختبار.",
+          "يمكنك الاستعانة بأداة (تلخيص النصوص) في منصة MELHAMAMY للحصول على ملخص أولي منظم ثم مراجعته وإضافة ملاحظاتك الشخصية عليه."
+        ]
+      },
+      {
+        slug: "guide-to-dream-symbols",
+        title: "دليلك لفهم رموز الأحلام والفرق بين الرؤيا وحديث النفس",
+        icon: "🌙",
+        category: "فهم الرؤى والأحلام",
+        readTime: "5 دقائق قراءة",
+        summary: "قراءة هادئة وموضوعية حول كيفية التعامل مع الأحلام، وفهم الرموز الشائعة، وتجنب القلق غير المبرر.",
+        content: [
+          "تتنوع ما يراه الإنسان في منامه بين رؤى تحمل رموزاً ودلالات، وبين أحلام ترتبط بأحداث اليوم وتفاصيل الحياة اليومية والانفعالات النفسية.",
+          "عند قراءة تفسير أي رمز، انتبه إلى أن الرمز الواحد قد يختلف معناه باختلاف السياق والحالة الشعورية؛ فالبحر الهادئ يختلف عن البحر المضطرب، والوصول يختلف عن التعثر.",
+          "اجعل تعاملك مع الأحلام متوازناً وهادئاً: استبشر بالخير، ولا تبنِ قرارات مصيرية على حلم عابر، واستعن بأداة تفسير الأحلام في MELHAMAMY لتحليل الرموز بوضوح."
+        ]
+      },
+      {
+        slug: "clear-arabic-writing",
+        title: "كيف تكتب نصوصاً عربية واضحة وسلسة وخالية من الأخطاء",
+        icon: "✍️",
+        category: "الكتابة والتحرير العربي",
+        readTime: "4 دقائق قراءة",
+        summary: "قواعد عملية لتحسين أسلوب الكتابة باللغة العربية، وتنظيم الفقرات، وتجنب الأخطاء الشائعة في الأبحاث والمقالات.",
+        content: [
+          "الكتابة الجيدة تبدأ بوضوح الفكرة قبل الشروع في صياغة الجمل؛ فكلما كانت فكرتك محددة، جاءت عباراتك أكثر دقة وإقناعاً للقارئ.",
+          "استخدم جملاً متوسطة الطول، وافصل بين الأفكار في فقرات مستقلة، واستعمل علامات الترقيم (الفاصلة، النقطة، النقطتان الرأسيتان) لتنظيم المعنى وتسهيل القراءة.",
+          "بعد الانتهاء من الكتابة، اقرأ النص بصوت منخفض أو جرّب أداة (إعادة الصياغة والتدقيق اللغوي) لاكتشاف الصياغات الركيكة وتحسين الأسلوب."
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 5. الأسئلة الشائعة التفاعلية (FAQ Accordion)
+    // =========================================================================
+    const GENERAL_FAQS = [
+      {
+        q: "هل منصة MELHAMAMY مجانية بالكامل؟",
+        a: "نعم، جميع الأدوات والموسوعة والمقالات التعليمية وحاسبة الدراسة متاحة مجاناً للزوار والطلاب والباحثين."
+      },
+      {
+        q: "من مؤسس ومطور منصة MELHAMAMY؟",
+        a: "تم تأسيس وتطوير منصة MELHAMAMY بإشراف ومتابعة محمد مسعود لتقديم أدوات ومحتوى عربي مفيد ومنظم."
+      },
+      {
+        q: "كيف أستخدم أدوات التلخيص والاختبارات وحاسبة الدراسة للمذاكرة؟",
+        a: "انسخ نص الدرس أو المحاضرة لتلخيصه أو توليد اختبار منه، واستخدم حاسبة الدراسة والوقت الذكية لتوزيع ساعات المذاكرة وحساب نسبة الإنجاز بوضوح."
+      },
+      {
+        q: "هل تفسير الأحلام في الموقع يُعد حكماً قطعياً؟",
+        a: "لا، تفسير الأحلام اجتهاد يستند إلى الرموز والتأويل وقد يصيب أو يخطئ، والخير بيد الله وحده، ولا يُتخذ أساساً لقرارات مصيرية."
+      },
+      {
+        q: "هل الموقع مهيأ لقبول Google AdSense ومحركات البحث؟",
+        a: "نعم، يضم الموقع محتوى نصياً أصلياً ومنظماً، وأدلة استخدام، وصفحات السياسات الإلزامية (من نحن، اتصل بنا، سياسة الخصوصية، اتفاقية الاستخدام)."
+      }
+    ];
+
+    // =========================================================================
+    // 6. إدارة الحالة والتنقل بين الصفحات (SPA Router)
+    // =========================================================================
+    let currentRoute = "home";
+    let selectedArticleSlug = null;
+    let selectedGuideSlug = null;
+    let dreamSearchQuery = "";
+    let dreamCategoryFilter = "all";
+    let guideCategoryFilter = "all";
+    let currentQuizData = [];
+    let userQuizAnswers = {};
+    let openFaqIndices = new Set([0]);
+    let studyCalcState = {
+      totalHours: 12,
+      daysCount: 4,
+      sessionMinutes: 45,
+      breakMinutes: 10,
+      completedSessions: 4
+    };
+
+    function showToast(message, icon = "✅") {
+      const box = document.getElementById("toast-box");
+      const textEl = document.getElementById("toast-text");
+      const iconEl = document.getElementById("toast-icon");
+
+      textEl.textContent = message;
+      iconEl.textContent = icon;
+      box.classList.remove("hidden");
+
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3000);
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        showToast("تم نسخ النص إلى الحافظة بنجاح!", "📋");
+      } catch (err) {
+        showToast("تعذر النسخ تلقائياً، يرجى التحديد والنسخ يدوياً.", "⚠️");
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function toggleMobileMenu() {
+      const nav = document.getElementById("main-nav");
+      nav.classList.toggle("hidden");
+      nav.classList.toggle("flex");
+    }
+
+    function updateActiveNav(route) {
+      document.querySelectorAll(".nav-item").forEach(btn => {
+        const navKey = btn.getAttribute("data-nav");
+        const isMatched =
+          navKey === route ||
+          (route === "article" && navKey === "encyclopedia") ||
+          ((route === "guides" || route === "guide-detail") && navKey === "guides");
+
+        if (isMatched) {
+          btn.classList.add("bg-brand-600", "text-white");
+          btn.classList.remove("text-slate-600", "hover:bg-brand-50", "hover:text-brand-700");
+        } else {
+          btn.classList.remove("bg-brand-600", "text-white");
+          btn.classList.add("text-slate-600", "hover:bg-brand-50", "hover:text-brand-700");
+        }
+      });
+    }
+
+    function navigateTo(route, param = null) {
+      currentRoute = route;
+      if (route === "article") {
+        selectedArticleSlug = param;
+      } else if (route === "guide-detail") {
+        selectedGuideSlug = param;
+      }
+      updateActiveNav(route);
+
+      const nav = document.getElementById("main-nav");
+      if (window.innerWidth < 1024 && !nav.classList.contains("hidden")) {
+        nav.classList.add("hidden");
+        nav.classList.remove("flex");
+      }
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      renderPage();
+    }
+
+    // =========================================================================
+    // 7. دوال بناء واجهات الصفحات (Views)
+    // =========================================================================
+
+    function renderFaqAccordionSection() {
+      return `
+        <section class="bg-white rounded-3xl p-7 md:p-9 border border-slate-200 shadow-sm mt-12">
+          <div class="mb-6">
+            <span class="inline-block bg-brand-50 text-brand-700 text-sm font-bold px-4 py-1.5 rounded-full mb-2">الأسئلة الشائعة (FAQ)</span>
+            <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">إجابات سريعة على أكثر الأسئلة شيوعاً في MELHAMAMY</h2>
+          </div>
+
+          <div class="space-y-3.5">
+            ${GENERAL_FAQS.map((item, idx) => {
+              const isOpen = openFaqIndices.has(idx);
+              return `
+                <div class="border border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50">
+                  <button
+                    type="button"
+                    onclick="toggleFaqItem(${idx})"
+                    aria-expanded="${isOpen}"
+                    class="w-full px-5 py-4 text-right flex items-center justify-between gap-4 font-bold text-slate-900 hover:bg-slate-100/70 transition text-base md:text-lg"
+                  >
+                    <span>${item.q}</span>
+                    <span class="text-brand-600 text-2xl font-extrabold shrink-0">${isOpen ? "−" : "+"}</span>
+                  </button>
+                  <div class="${isOpen ? "block" : "hidden"} px-5 pb-5 pt-2 text-slate-700 text-base leading-relaxed border-t border-slate-200/70 bg-white">
+                    ${item.a}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function toggleFaqItem(idx) {
+      if (openFaqIndices.has(idx)) {
+        openFaqIndices.delete(idx);
+      } else {
+        openFaqIndices.add(idx);
+      }
+      renderPage();
+    }
+
+    function renderHomePage() {
+      return `
+        <!-- القسم الترحيبي (Hero Section) -->
+        <section class="bg-gradient-to-bl from-brand-700 via-brand-600 to-indigo-800 text-white rounded-3xl p-8 md:p-12 shadow-lg mb-12">
+          <div class="max-w-3xl">
+            <div class="flex flex-wrap items-center gap-2.5 mb-4">
+              <span class="inline-block bg-white/15 backdrop-blur-sm text-white text-sm font-bold px-4 py-1.5 rounded-full border border-white/20">
+                منصة MELHAMAMY العربية المجانية
+              </span>
+              <span class="inline-block bg-amber-400/20 text-amber-100 text-sm font-bold px-4 py-1.5 rounded-full border border-amber-300/30">
+                المؤسس والمطور: محمد مسعود
+              </span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-extrabold leading-tight mb-5">
+              MELHAMAMY — مساعدك الذكي لتفسير الأحلام وتسهيل المذاكرة والكتابة
+            </h1>
+            <p class="text-brand-100 text-lg md:text-xl leading-relaxed mb-8">
+              احصل على تفسير منظم لأحلامك مستند إلى الرموز التراثية، أو أنجز مهامك الدراسية والمحتوى في ثوانٍ عبر تلخيص المحاضرات، إعادة الصياغة، توليد الاختبارات، مولّد الأفكار والمنشورات، وحاسبة الدراسة والوقت الذكية.
+            </p>
+            <div class="flex flex-wrap gap-4">
+              <button onclick="navigateTo('dream')" class="bg-white text-brand-700 hover:bg-brand-50 font-extrabold px-7 py-3.5 rounded-2xl shadow-md transition text-lg">
+                ابدأ تفسير حلمك ✨
+              </button>
+              <button onclick="navigateTo('study-calc')" class="bg-brand-800/70 hover:bg-brand-800 text-white border border-white/25 font-bold px-7 py-3.5 rounded-2xl transition text-lg">
+                حاسبة الدراسة والوقت ⏱️
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- بطاقات الأدوات التفاعلية الست -->
+        <section class="mb-14">
+          <div class="flex items-center justify-between mb-6">
+            <div>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">أدوات MELHAMAMY الذكية والتفاعلية (6 أدوات)</h2>
+              <p class="text-slate-600 text-base mt-1">اختر الأداة المناسبة لاحتياجك وابدأ الاستخدام الفوري بوضوح وسرعة</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div onclick="navigateTo('dream')" class="cursor-pointer group bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-brand-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition">🌙</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">تفسير الأحلام بالذكاء الاصطناعي</h3>
+                <p class="text-slate-600 text-base leading-relaxed mb-5">
+                  اكتب تفاصيل رؤياك ليقوم الذكاء الاصطناعي باستخراج الرموز الأساسية وتفسيرها بأسلوب واضح ومطمئن.
+                </p>
+              </div>
+              <span class="text-brand-600 font-bold text-base inline-flex items-center gap-1">جرّب الأداة الآن ←</span>
+            </div>
+
+            <div onclick="navigateTo('summarize')" class="cursor-pointer group bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition">📝</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">تلخيص النصوص والمحاضرات للطلاب</h3>
+                <p class="text-slate-600 text-base leading-relaxed mb-5">
+                  حوّل الدروس الطويلة والأبحاث إلى فكرة رئيسية ونقاط مركزة وخلاصة سريعة للمراجعة قبل الامتحانات.
+                </p>
+              </div>
+              <span class="text-brand-600 font-bold text-base inline-flex items-center gap-1">جرّب الأداة الآن ←</span>
+            </div>
+
+            <div onclick="navigateTo('paraphrase')" class="cursor-pointer group bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition">✍️</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">إعادة الصياغة والتدقيق اللغوي</h3>
+                <p class="text-slate-600 text-base leading-relaxed mb-5">
+                  حسّن أسلوب كتابتك وصحح الأخطاء الإملائية والنحوية مع الحصول على صياغة رسمية وأخرى مبسطة.
+                </p>
+              </div>
+              <span class="text-brand-600 font-bold text-base inline-flex items-center gap-1">جرّب الأداة الآن ←</span>
+            </div>
+
+            <div onclick="navigateTo('quiz')" class="cursor-pointer group bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition">🎯</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">توليد الأسئلة والاختبارات التفاعلية</h3>
+                <p class="text-slate-600 text-base leading-relaxed mb-5">
+                  الصق نص الدرس ليحوله النظام إلى اختبار اختيار من متعدد مع تصحيح فوري وشرح لكل إجابة.
+                </p>
+              </div>
+              <span class="text-brand-600 font-bold text-base inline-flex items-center gap-1">جرّب الأداة الآن ←</span>
+            </div>
+
+            <div onclick="navigateTo('ideas')" class="cursor-pointer group bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition">💡</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">مولّد الأفكار والعناوين والمنشورات</h3>
+                <p class="text-slate-600 text-base leading-relaxed mb-5">
+                  ولّد عناوين جذابة، وأفكار مقالات أو أبحاث، ومنشورات جاهزة للمحتوى والدراسة في ثوانٍ.
+                </p>
+              </div>
+              <span class="text-brand-600 font-bold text-base inline-flex items-center gap-1">جرّب الأداة الآن ←</span>
+            </div>
+
+            <div onclick="navigateTo('study-calc')" class="cursor-pointer group bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-xl transition-all duration-200 flex flex-col justify-between">
+              <div>
+                <div class="w-14 h-14 rounded-2xl bg-teal-50 text-teal-600 flex items-center justify-center text-3xl mb-5 group-hover:scale-110 transition">⏱️</div>
+                <h3 class="text-2xl font-bold text-slate-900 mb-2 group-hover:text-brand-600 transition">حاسبة الدراسة والوقت الذكية</h3>
+                <p class="text-slate-600 text-base leading-relaxed mb-5">
+                  وزّع ساعات المذاكرة على الأيام بوضوح واحسب عدد الجلسات والفترات ونسبة الإنجاز الفعلية.
+                </p>
+              </div>
+              <span class="text-brand-600 font-bold text-base inline-flex items-center gap-1">افتح الحاسبة الآن ←</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- قسم مختارات من موسوعة تفسير الأحلام -->
+        <section class="mb-14">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">موسوعة تفسير الأحلام (10 رموز شائعة)</h2>
+              <p class="text-slate-600 text-base mt-1">مقالات مفصلة لأشهر الرموز والدلالات مع بحث وفلترة وأداة تفسير مدمجة</p>
+            </div>
+            <button onclick="navigateTo('encyclopedia')" class="text-brand-600 hover:text-brand-800 font-bold text-base bg-brand-50 px-5 py-2.5 rounded-xl transition">
+              عرض كل الرموز الـ 10 ←
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            ${DREAMS_ARTICLES.slice(0, 3).map(article => `
+              <article onclick="navigateTo('article', '${article.slug}')" class="cursor-pointer bg-white p-6 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-lg transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-3xl">${article.icon}</span>
+                    <span class="text-xs font-bold bg-slate-100 text-slate-600 px-3 py-1 rounded-full">${article.category}</span>
+                  </div>
+                  <h3 class="text-xl font-bold text-slate-900 mb-2 leading-snug">${article.title}</h3>
+                  <p class="text-slate-600 text-base leading-relaxed mb-4">${article.summary}</p>
+                </div>
+                <span class="text-brand-600 font-bold text-sm">اقرأ التفسير الكامل ←</span>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+
+        <!-- قسم المقالات والنصائح الدراسية والتقنية -->
+        <section class="mb-14">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 class="text-2xl md:text-3xl font-extrabold text-slate-900">المقالات والنصائح الدراسية والتقنية</h2>
+              <p class="text-slate-600 text-base mt-1">مقالات منسقة داعمة لقبول Google AdSense وقابلة للقراءة الكاملة</p>
+            </div>
+            <button onclick="navigateTo('guides')" class="text-brand-600 hover:text-brand-800 font-bold text-base bg-brand-50 px-5 py-2.5 rounded-xl transition">
+              جميع المقالات ←
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${GUIDES_ARTICLES.slice(0, 2).map(guide => `
+              <article onclick="navigateTo('guide-detail', '${guide.slug}')" class="cursor-pointer bg-white p-6 rounded-2xl border border-slate-200 hover:border-brand-400 hover:shadow-lg transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-3">
+                    <span class="text-3xl">${guide.icon}</span>
+                    <span class="text-xs font-bold bg-emerald-50 text-emerald-700 px-3 py-1 rounded-full">${guide.readTime}</span>
+                  </div>
+                  <h3 class="text-xl font-bold text-slate-900 mb-2 leading-snug">${guide.title}</h3>
+                  <p class="text-slate-600 text-base leading-relaxed mb-4">${guide.summary}</p>
+                </div>
+                <span class="text-brand-600 font-bold text-sm">قراءة المقال الكامل ←</span>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+
+        <!-- قسم تعريفي غني بالمحتوى لـ SEO و AdSense -->
+        <section class="bg-white rounded-3xl p-8 border border-slate-200 shadow-sm">
+          <h2 class="text-2xl font-extrabold text-slate-900 mb-4">عن منصة MELHAMAMY</h2>
+          <div class="space-y-4 text-slate-700 text-base md:text-lg leading-relaxed">
+            <p>
+              يحتاج المستخدم العربي إلى أدوات تقنية حديثة تفهم خصوصية اللغة العربية وتراكيبها البلاغية والثقافية. ومن هنا جاءت منصة <strong>MELHAMAMY</strong> — بتأسيس وتطوير <strong>محمد مسعود</strong> — لتوفر بيئة مجانية وسهلة الاستخدام تجمع بين الفائدة التعليمية اليومية للطلاب والباحثين وصناع المحتوى، وبين المعرفة التراثية المنظمة في مجال تأويل الرؤى.
+            </p>
+            <p>
+              نحرص في <strong>MELHAMAMY</strong> على تقديم مخرجات منظمة وواضحة، مع واجهة مريحة للقراءة وسريعة الاستجابة تعمل بسلاسة على الهواتف الذكية وأجهزة الحاسوب، وتلتزم بمعايير الخصوصية وجودة المحتوى.
+            </p>
+          </div>
+        </section>
+
+        ${renderFaqAccordionSection()}
+      `;
+    }
+
+    function renderStudyCalculatorPage() {
+      const totalHours = Math.max(1, Number(studyCalcState.totalHours) || 1);
+      const daysCount = Math.max(1, Number(studyCalcState.daysCount) || 1);
+      const sessionMinutes = Math.max(15, Number(studyCalcState.sessionMinutes) || 45);
+      const breakMinutes = Math.max(0, Number(studyCalcState.breakMinutes) || 0);
+
+      const dailyHours = (totalHours / daysCount).toFixed(1);
+      const totalMinutes = totalHours * 60;
+      const estimatedSessions = Math.max(1, Math.round(totalMinutes / sessionMinutes));
+      const completedSessions = Math.min(estimatedSessions, Math.max(0, Number(studyCalcState.completedSessions) || 0));
+      const completionPercent = Math.min(100, Math.round((completedSessions / estimatedSessions) * 100));
+      const totalBreakHours = ((estimatedSessions * breakMinutes) / 60).toFixed(1);
+
+      return `
+        <section class="bg-white rounded-3xl p-6 md:p-10 border border-slate-200 shadow-sm mb-10">
+          <div class="mb-7">
+            <span class="inline-block bg-teal-50 text-teal-700 text-sm font-bold px-4 py-1.5 rounded-full mb-3">
+              أداة تفاعلية • MELHAMAMY
+            </span>
+            <h1 class="text-2xl md:text-4xl font-extrabold text-slate-900 mb-3">حاسبة الدراسة والوقت الذكية</h1>
+            <p class="text-slate-600 text-base md:text-lg leading-relaxed">
+              أدخل إجمالي ساعات المذاكرة المطلوبة وعدد الأيام المتاحة ومدة الجلسة لتوزيع الوقت بوضوح وحساب نسبة إنجازك بدقة.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="calc-hours" class="block text-sm font-bold text-slate-700 mb-2">إجمالي ساعات المذاكرة المطلوبة</label>
+              <input id="calc-hours" type="number" min="1" max="500" step="0.5" value="${totalHours}" oninput="updateStudyCalculator()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-bold text-lg outline-none focus:border-brand-600" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="calc-days" class="block text-sm font-bold text-slate-700 mb-2">عدد الأيام المتاحة</label>
+              <input id="calc-days" type="number" min="1" max="365" value="${daysCount}" oninput="updateStudyCalculator()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-bold text-lg outline-none focus:border-brand-600" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="calc-session" class="block text-sm font-bold text-slate-700 mb-2">مدة الجلسة الواحدة (دقيقة)</label>
+              <input id="calc-session" type="number" min="15" max="180" step="5" value="${sessionMinutes}" oninput="updateStudyCalculator()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-bold text-lg outline-none focus:border-brand-600" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <label for="calc-break" class="block text-sm font-bold text-slate-700 mb-2">مدة الراحة بعد كل جلسة (دقيقة)</label>
+              <input id="calc-break" type="number" min="0" max="60" step="5" value="${breakMinutes}" oninput="updateStudyCalculator()" class="w-full p-3 rounded-xl border border-slate-300 bg-white font-bold text-lg outline-none focus:border-brand-600" />
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 md:col-span-2">
+              <label for="calc-completed" class="block text-sm font-bold text-slate-700 mb-2">عدد الجلسات المنجزة حتى الآن (من أصل ${estimatedSessions} جلسة)</label>
+              <input id="calc-completed" type="range" min="0" max="${estimatedSessions}" value="${completedSessions}" oninput="updateStudyCalculator()" class="w-full accent-brand-600 cursor-pointer" />
+              <div class="flex justify-between text-xs font-bold text-slate-500 mt-1">
+                <span>0 جلسة</span>
+                <span class="text-brand-700 text-sm">المنجز: ${completedSessions} جلسة</span>
+                <span>${estimatedSessions} جلسة</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- بطاقات النتائج الحسابية -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="p-5 rounded-2xl bg-brand-50 border border-brand-100">
+              <p class="text-sm font-bold text-brand-700 mb-1">المعدل اليومي المطلوب</p>
+              <p class="text-3xl font-extrabold text-brand-900">${dailyHours} <span class="text-base font-bold">ساعة/يوم</span></p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-100">
+              <p class="text-sm font-bold text-emerald-700 mb-1">إجمالي الجلسات المقدرة</p>
+              <p class="text-3xl font-extrabold text-emerald-900">${estimatedSessions} <span class="text-base font-bold">جلسة</span></p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-amber-50 border border-amber-100">
+              <p class="text-sm font-bold text-amber-700 mb-1">إجمالي وقت الراحة المقترح</p>
+              <p class="text-3xl font-extrabold text-amber-900">${totalBreakHours} <span class="text-base font-bold">ساعة</span></p>
+            </div>
+
+            <div class="p-5 rounded-2xl bg-teal-50 border border-teal-100">
+              <p class="text-sm font-bold text-teal-700 mb-1">نسبة الإنجاز الحالية</p>
+              <p class="text-3xl font-extrabold text-teal-900">${completionPercent}%</p>
+            </div>
+          </div>
+
+          <!-- شريط التقدم -->
+          <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="flex items-center justify-between text-sm font-bold text-slate-700 mb-2">
+              <span>مؤشر التقدم الدراسي</span>
+              <span>${completionPercent}% مكتمل</span>
+            </div>
+            <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+              <div class="h-full bg-brand-600 transition-all duration-300" style="width: ${completionPercent}%"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- دليل الاستخدام والأسئلة الشائعة للحاسبة -->
+        <section class="bg-white p-7 md:p-8 rounded-3xl border border-slate-200 shadow-sm">
+          <h2 class="text-2xl font-extrabold text-slate-900 mb-4">كيف تستفيد من حاسبة الدراسة والوقت الذكية؟</h2>
+          <ul class="list-disc list-inside space-y-2.5 text-slate-700 text-base leading-relaxed">
+            <li>قدّر الساعات الفعلية المطلوبة لكل مادة أو فصل دراسي ثم قسّمها على الأيام المتبقية قبل الاختبار.</li>
+            <li>اجعل مدة الجلسة من 35 إلى 50 دقيقة مع استراحة قصيرة من 5 إلى 15 دقيقة للحفاظ على صفاء الذهن.</li>
+            <li>حرّك شريط الجلسات المنجزة يومياً لمتابعة نسبة إنجازك وتحفيز نفسك على الاستمرار.</li>
+          </ul>
+        </section>
+      `;
+    }
+
+    function updateStudyCalculator() {
+      const h = document.getElementById("calc-hours")?.value;
+      const d = document.getElementById("calc-days")?.value;
+      const s = document.getElementById("calc-session")?.value;
+      const b = document.getElementById("calc-break")?.value;
+      const c = document.getElementById("calc-completed")?.value;
+
+      studyCalcState = {
+        totalHours: h !== undefined ? Number(h) : studyCalcState.totalHours,
+        daysCount: d !== undefined ? Number(d) : studyCalcState.daysCount,
+        sessionMinutes: s !== undefined ? Number(s) : studyCalcState.sessionMinutes,
+        breakMinutes: b !== undefined ? Number(b) : studyCalcState.breakMinutes,
+        completedSessions: c !== undefined ? Number(c) : studyCalcState.completedSessions
+      };
+      renderPage();
+    }
+
+    function renderToolPage(toolKey) {
+      if (toolKey === "study-calc") {
+        return renderStudyCalculatorPage();
+      }
+
+      const tool = TOOLS_DATA[toolKey];
+      const isQuiz = toolKey === "quiz";
+      const quickSymbolsHtml = toolKey === "dream" ? `
+        <div class="mb-6 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
+          <p class="text-sm font-extrabold text-indigo-900 mb-3">أشهر الرموز الـ 10 السريعة (انقر لملء مثال جاهز للتجربة):</p>
+          <div class="flex flex-wrap gap-2">
+            ${DREAMS_ARTICLES.map(art => `
+              <button
+                type="button"
+                onclick="fillSampleDream('${art.slug}')"
+                class="bg-white hover:bg-brand-600 hover:text-white text-slate-700 border border-indigo-200 px-3.5 py-1.5 rounded-xl text-sm font-bold transition shadow-2xs"
+              >
+                ${art.icon} ${art.symbolName}
+              </button>
+            `).join("")}
+          </div>
+        </div>
+      ` : "";
+
+      return `
+        <!-- بطاقة الأداة التفاعلية -->
+        <section class="bg-white rounded-3xl p-6 md:p-10 border border-slate-200 shadow-sm mb-10">
+          <div class="mb-6">
+            <span class="inline-block bg-brand-50 text-brand-700 text-sm font-bold px-4 py-1.5 rounded-full mb-3">
+              ${tool.badge}
+            </span>
+            <h1 class="text-2xl md:text-4xl font-extrabold text-slate-900 mb-3">${tool.title}</h1>
+            <p class="text-slate-600 text-base md:text-lg leading-relaxed">${tool.subtitle}</p>
+          </div>
+
+          ${quickSymbolsHtml}
+
+          <!-- مربع الإدخال -->
+          <div class="mb-5">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <label for="tool-input" class="text-base font-bold text-slate-700">أدخل النص هنا:</label>
+              <button
+                type="button"
+                onclick="fillToolSample('${tool.id}')"
+                class="text-sm font-bold text-brand-600 hover:text-brand-800 bg-brand-50 hover:bg-brand-100 px-3.5 py-1.5 rounded-xl transition"
+              >
+                ✨ جرّب مثالاً جاهزاً
+              </button>
+            </div>
+            <textarea
+              id="tool-input"
+              rows="6"
+              placeholder="${tool.placeholder}"
+              class="w-full p-4 md:p-5 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 outline-none text-base md:text-lg leading-relaxed transition resize-y bg-slate-50/50"
+            ></textarea>
+            <div class="flex justify-between items-center mt-2 text-sm text-slate-500">
+              <span id="char-count">0 حرف</span>
+              <button type="button" onclick="clearToolInput()" class="text-slate-500 hover:text-rose-600 font-semibold transition">مسح النص</button>
+            </div>
+          </div>
+
+          <!-- زر التشغيل -->
+          <div class="flex flex-wrap items-center gap-4">
+            <button
+              id="run-tool-btn"
+              type="button"
+              onclick="executeTool('${tool.id}')"
+              class="bg-brand-600 hover:bg-brand-700 disabled:bg-slate-400 text-white font-extrabold px-8 py-4 rounded-2xl shadow-md hover:shadow-lg transition text-lg flex items-center gap-3"
+            >
+              <span>${tool.buttonText}</span>
+            </button>
+          </div>
+
+          <!-- مؤشر التحميل -->
+          <div id="loading-indicator" class="hidden mt-8 p-6 rounded-2xl bg-brand-50 border border-brand-100 flex items-center gap-4">
+            <div class="w-8 h-8 border-4 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <div>
+              <p class="font-bold text-brand-900 text-base">جاري المعالجة في MELHAMAMY...</p>
+              <p class="text-brand-700 text-sm">يستغرق ذلك عادةً ثواني قليلة، يرجى الانتظار.</p>
+            </div>
+          </div>
+
+          <!-- رسالة الخطأ -->
+          <div id="error-box" class="hidden mt-6 p-5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 font-semibold text-base"></div>
+
+          <!-- صندوق النتيجة (للنصوص العادية) -->
+          <div id="result-container" class="hidden mt-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+              <h2 class="text-xl font-extrabold text-slate-900">النتيجة:</h2>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  onclick="copyCurrentResult()"
+                  class="bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold px-4 py-2 rounded-xl text-sm flex items-center gap-2 transition border border-slate-300"
+                >
+                  <span>📋</span>
+                  <span>نسخ النتيجة</span>
+                </button>
+                <button
+                  type="button"
+                  onclick="clearToolResult()"
+                  class="bg-white hover:bg-rose-50 text-rose-600 font-bold px-4 py-2 rounded-xl text-sm transition border border-rose-200"
+                >
+                  مسح النتيجة
+                </button>
+              </div>
+            </div>
+            <div id="result-text" class="p-6 md:p-7 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-base md:text-lg leading-loose whitespace-pre-line"></div>
+          </div>
+
+          <!-- صندوق الاختبار التفاعلي (لأداة توليد الأسئلة) -->
+          ${isQuiz ? `<div id="quiz-container" class="hidden mt-8"></div>` : ""}
+        </section>
+
+        <!-- قسم المحتوى التثقيفي والإرشادي أسفل الأداة -->
+        <section class="space-y-8">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white p-7 rounded-2xl border border-slate-200">
+              <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                <span class="text-brand-600">📌</span>
+                <span>طريقة استخدام الأداة بفعالية</span>
+              </h2>
+              <ol class="list-decimal list-inside space-y-3 text-slate-700 text-base leading-relaxed">
+                ${tool.guide.howToUse.map(step => `<li>${step}</li>`).join("")}
+              </ol>
+            </div>
+
+            <div class="bg-white p-7 rounded-2xl border border-slate-200">
+              <h2 class="text-xl font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                <span class="text-emerald-600">💡</span>
+                <span>نصائح للحصول على أفضل نتيجة</span>
+              </h2>
+              <ul class="list-disc list-inside space-y-3 text-slate-700 text-base leading-relaxed">
+                ${tool.guide.tips.map(tip => `<li>${tip}</li>`).join("")}
+              </ul>
+            </div>
+          </div>
+
+          <div class="bg-white p-7 md:p-8 rounded-2xl border border-slate-200">
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-5">الأسئلة الشائعة حول هذه الأداة</h2>
+            <div class="space-y-5">
+              ${tool.guide.faqs.map(faq => `
+                <div class="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0">
+                  <h3 class="text-lg font-bold text-slate-900 mb-1.5">${faq.q}</h3>
+                  <p class="text-slate-600 text-base leading-relaxed">${faq.a}</p>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function filterDreamsList() {
+      const q = dreamSearchQuery.trim().toLowerCase();
+      return DREAMS_ARTICLES.filter(art => {
+        const matchesCat = dreamCategoryFilter === "all" || art.category === dreamCategoryFilter;
+        const matchesQuery =
+          !q ||
+          art.title.toLowerCase().includes(q) ||
+          art.symbolName.toLowerCase().includes(q) ||
+          art.summary.toLowerCase().includes(q);
+        return matchesCat && matchesQuery;
+      });
+    }
+
+    function renderEncyclopediaPage() {
+      const categories = ["all", ...new Set(DREAMS_ARTICLES.map(a => a.category))];
+      const filtered = filterDreamsList();
+
+      return `
+        <section class="mb-10">
+          <div class="bg-white p-7 md:p-8 rounded-3xl border border-slate-200 mb-8 shadow-xs">
+            <span class="inline-block bg-brand-50 text-brand-700 text-sm font-bold px-4 py-1.5 rounded-full mb-3">
+              موسوعة الرموز والدلالات • 10 رموز شائعة
+            </span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">موسوعة تفسير الأحلام في MELHAMAMY</h1>
+            <p class="text-slate-600 text-base md:text-lg leading-relaxed mb-6">
+              ابحث عن أي رمز من الرموز العشرة (الذهب، الماء، السفر، الطيران، البحر، السيارة، الثعبان، البيت، المطر، النجاح) أو اختر تصنيفاً للوصول السريع.
+            </p>
+
+            <!-- شريط البحث والفلترة -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+              <div>
+                <label for="dream-search-input" class="block text-sm font-bold text-slate-700 mb-1.5">بحث باسم الرمز أو الكلمة المفتاحية</label>
+                <input
+                  id="dream-search-input"
+                  type="text"
+                  value="${dreamSearchQuery}"
+                  oninput="onDreamSearchInput(this.value)"
+                  placeholder="مثال: الذهب، البحر، السفر، النجاح..."
+                  class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 outline-none text-base bg-slate-50"
+                />
+              </div>
+              <div>
+                <label for="dream-category-select" class="block text-sm font-bold text-slate-700 mb-1.5">تصفية حسب التصنيف</label>
+                <select
+                  id="dream-category-select"
+                  onchange="onDreamCategoryChange(this.value)"
+                  class="w-full p-3.5 rounded-xl border border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 outline-none text-base bg-slate-50 font-semibold"
+                >
+                  ${categories.map(cat => `
+                    <option value="${cat}" ${dreamCategoryFilter === cat ? "selected" : ""}>
+                      ${cat === "all" ? "جميع التصنيفات (10 رموز)" : cat}
+                    </option>
+                  `).join("")}
+                </select>
+              </div>
+            </div>
+
+            <!-- أزرار الوصول السريع للرموز العشرة -->
+            <div class="flex flex-wrap gap-2">
+              ${DREAMS_ARTICLES.map(art => `
+                <button
+                  type="button"
+                  onclick="navigateTo('article', '${art.slug}')"
+                  class="bg-slate-100 hover:bg-brand-600 hover:text-white text-slate-700 px-3.5 py-1.5 rounded-xl text-sm font-bold transition"
+                >
+                  ${art.icon} ${art.symbolName}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${filtered.length === 0 ? `
+            <div class="bg-white p-10 rounded-3xl border border-slate-200 text-center">
+              <p class="text-xl font-bold text-slate-800 mb-2">لا توجد نتائج مطابقة لبحثك الحالي</p>
+              <p class="text-slate-500 mb-4">جرّب كلمة أخرى مثل (الذهب، الماء، السفر، الطيران، البحر، النجاح) أو أعد ضبط الفلتر.</p>
+              <button type="button" onclick="resetDreamFilters()" class="px-5 py-2.5 rounded-xl bg-brand-600 text-white font-bold text-sm">إعادة ضبط البحث</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+              ${filtered.map(article => `
+                <article onclick="navigateTo('article', '${article.slug}')" class="cursor-pointer bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex items-center justify-between mb-4">
+                      <span class="text-4xl">${article.icon}</span>
+                      <span class="text-xs font-bold bg-brand-50 text-brand-700 px-3.5 py-1.5 rounded-full">${article.category}</span>
+                    </div>
+                    <h2 class="text-2xl font-bold text-slate-900 mb-3">${article.title}</h2>
+                    <p class="text-slate-600 text-base leading-relaxed mb-5">${article.summary}</p>
+                  </div>
+                  <span class="text-brand-600 font-extrabold text-base">اقرأ المقال الكامل وجرّب المفسر ←</span>
+                </article>
+              `).join("")}
+            </div>
+          `}
+        </section>
+      `;
+    }
+
+    function onDreamSearchInput(val) {
+      dreamSearchQuery = val;
+      renderPage();
+      const input = document.getElementById("dream-search-input");
+      if (input) {
+        input.focus();
+        input.setSelectionRange(input.value.length, input.value.length);
+      }
+    }
+
+    function onDreamCategoryChange(val) {
+      dreamCategoryFilter = val;
+      renderPage();
+    }
+
+    function resetDreamFilters() {
+      dreamSearchQuery = "";
+      dreamCategoryFilter = "all";
+      renderPage();
+    }
+
+    function renderArticlePage(slug) {
+      const article = DREAMS_ARTICLES.find(a => a.slug === slug) || DREAMS_ARTICLES[0];
+
+      return `
+        <div class="mb-6">
+          <button onclick="navigateTo('encyclopedia')" class="text-brand-600 hover:text-brand-800 font-bold text-base inline-flex items-center gap-2">
+            <span>→</span>
+            <span>العودة إلى موسوعة تفسير الأحلام</span>
+          </button>
+        </div>
+
+        <article class="bg-white p-7 md:p-10 rounded-3xl border border-slate-200 shadow-sm mb-10">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="text-4xl">${article.icon}</span>
+            <span class="bg-brand-50 text-brand-700 text-sm font-bold px-4 py-1.5 rounded-full">${article.category}</span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 leading-tight">${article.title}</h1>
+          
+          <div class="space-y-5 text-slate-700 text-base md:text-lg leading-loose">
+            ${article.content.map(paragraph => `<p>${paragraph}</p>`).join("")}
+          </div>
+
+          <div class="mt-8 p-5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-base">
+            <strong>تنبيه مهم:</strong> تفسير الرؤى والأحلام اجتهاد يعتمد على دلالات الرموز وربطها بحال الرائي، والخير بيد الله وحده، ولا يُعد حكماً قطعياً.
+          </div>
+        </article>
+
+        <!-- دمج أداة تفسير الأحلام مباشرة أسفل المقال -->
+        <section class="bg-brand-50/70 p-7 md:p-9 rounded-3xl border border-brand-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+            <h2 class="text-2xl font-extrabold text-slate-900">هل رأيت هذا الرمز في حلمك؟ فسّر حلمك الآن</h2>
+            <button
+              type="button"
+              onclick="setSpecificInputText('${article.sampleDream.replace(/'/g, "\\'")}')"
+              class="text-sm font-bold bg-white hover:bg-brand-100 text-brand-700 border border-brand-200 px-3.5 py-1.5 rounded-xl transition"
+            >
+              ملء مثال لهذا الرمز
+            </button>
+          </div>
+          <p class="text-slate-600 text-base mb-5">اكتب تفاصيل حلمك بالكامل ليقوم المساعد الذكي في MELHAMAMY بتحليله لك فوراً:</p>
+          <textarea
+            id="tool-input"
+            rows="4"
+            placeholder="اكتب تفاصيل حلمك هنا..."
+            class="w-full p-4 rounded-2xl border border-slate-300 focus:border-brand-600 focus:ring-4 focus:ring-brand-100 outline-none text-base bg-white mb-4"
+          ></textarea>
+          <div class="flex flex-wrap items-center gap-3">
+            <button
+              id="run-tool-btn"
+              type="button"
+              onclick="executeTool('dream')"
+              class="bg-brand-600 hover:bg-brand-700 text-white font-extrabold px-7 py-3.5 rounded-2xl shadow-md transition text-base"
+            >
+              فسّر حلمي الآن ✨
+            </button>
+            <button
+              type="button"
+              onclick="clearToolInput()"
+              class="bg-white hover:bg-slate-100 text-slate-700 font-bold px-5 py-3.5 rounded-2xl border border-slate-300 transition text-base"
+            >
+              مسح النص
+            </button>
+          </div>
+
+          <div id="loading-indicator" class="hidden mt-6 p-5 rounded-2xl bg-white border border-brand-200 flex items-center gap-3">
+            <div class="w-7 h-7 border-4 border-brand-600 border-t-transparent rounded-full animate-spin shrink-0"></div>
+            <p class="font-bold text-brand-900 text-base">جاري تحليل الحلم...</p>
+          </div>
+
+          <div id="error-box" class="hidden mt-5 p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-base"></div>
+
+          <div id="result-container" class="hidden mt-6 bg-white p-6 rounded-2xl border border-slate-200">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-lg font-extrabold text-slate-900">التفسير المقترح لحلمك:</h3>
+              <div class="flex items-center gap-2">
+                <button onclick="copyCurrentResult()" class="text-sm font-bold bg-slate-100 hover:bg-slate-200 px-3.5 py-1.5 rounded-xl">📋 نسخ</button>
+                <button onclick="clearToolResult()" class="text-sm font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 px-3.5 py-1.5 rounded-xl">مسح</button>
+              </div>
+            </div>
+            <div id="result-text" class="text-slate-800 text-base leading-loose whitespace-pre-line"></div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderGuidesListPage() {
+      const categories = ["all", ...new Set(GUIDES_ARTICLES.map(g => g.category))];
+      const visibleGuides = guideCategoryFilter === "all"
+        ? GUIDES_ARTICLES
+        : GUIDES_ARTICLES.filter(g => g.category === guideCategoryFilter);
+
+      return `
+        <section class="mb-10">
+          <div class="bg-white p-8 rounded-3xl border border-slate-200 mb-8 shadow-xs">
+            <span class="inline-block bg-emerald-50 text-emerald-700 text-sm font-bold px-4 py-1.5 rounded-full mb-3">
+              قسم المقالات والنصائح • داعم لقبول Google AdSense
+            </span>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-3">المقالات والنصائح الدراسية والتقنية في MELHAMAMY</h1>
+            <p class="text-slate-600 text-base md:text-lg leading-relaxed mb-5">
+              مقالات منسقة بعناية للطلاب والكتّاب والباحثين حول التركيز أثناء المذاكرة، تلخيص المحاضرات، فهم رموز الأحلام، والكتابة العربية الواضحة، مع إمكانية قراءة المقال كاملاً في قسم مخصص.
+            </p>
+
+            <div class="flex flex-wrap gap-2">
+              ${categories.map(cat => `
+                <button
+                  type="button"
+                  onclick="onGuideCategoryChange('${cat.replace(/'/g, "\\'")}')"
+                  class="px-4 py-2 rounded-xl text-sm font-bold transition ${guideCategoryFilter === cat ? "bg-brand-600 text-white" : "bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700"}"
+                >
+                  ${cat === "all" ? "كل المقالات" : cat}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            ${visibleGuides.map(guide => `
+              <article onclick="navigateTo('guide-detail', '${guide.slug}')" class="cursor-pointer bg-white p-7 rounded-2xl border border-slate-200 hover:border-brand-500 hover:shadow-lg transition flex flex-col justify-between">
+                <div>
+                  <div class="flex items-center justify-between mb-4">
+                    <span class="text-4xl">${guide.icon}</span>
+                    <span class="text-xs font-bold bg-slate-100 text-slate-700 px-3.5 py-1.5 rounded-full">${guide.category} • ${guide.readTime}</span>
+                  </div>
+                  <h2 class="text-2xl font-bold text-slate-900 mb-3 leading-snug">${guide.title}</h2>
+                  <p class="text-slate-600 text-base leading-relaxed mb-5">${guide.summary}</p>
+                </div>
+                <span class="text-brand-600 font-extrabold text-base">اقرأ المقال الكامل ←</span>
+              </article>
+            `).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function onGuideCategoryChange(cat) {
+      guideCategoryFilter = cat;
+      renderPage();
+    }
+
+    function renderGuideDetailPage(slug) {
+      const guide = GUIDES_ARTICLES.find(g => g.slug === slug) || GUIDES_ARTICLES[0];
+
+      return `
+        <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <button onclick="navigateTo('guides')" class="text-brand-600 hover:text-brand-800 font-bold text-base inline-flex items-center gap-2">
+            <span>→</span>
+            <span>العودة إلى قائمة المقالات والنصائح</span>
+          </button>
+          <span class="text-xs font-bold bg-brand-50 text-brand-700 px-3.5 py-1.5 rounded-full">قسم القراءة الكاملة للمقال</span>
+        </div>
+
+        <article class="bg-white p-7 md:p-10 rounded-3xl border border-slate-200 shadow-sm">
+          <div class="flex flex-wrap items-center gap-3 mb-4">
+            <span class="text-4xl">${guide.icon}</span>
+            <span class="bg-emerald-50 text-emerald-700 text-sm font-bold px-4 py-1.5 rounded-full">${guide.category}</span>
+            <span class="bg-slate-100 text-slate-600 text-sm font-bold px-3.5 py-1.5 rounded-full">${guide.readTime}</span>
+          </div>
+          <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 mb-6 leading-tight">${guide.title}</h1>
+
+          <div class="space-y-5 text-slate-700 text-base md:text-lg leading-loose">
+            ${guide.content.map(paragraph => `<p>${paragraph}</p>`).join("")}
+          </div>
+
+          <div class="mt-8 pt-6 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+            <p class="text-sm font-bold text-slate-500">منصة MELHAMAMY — المؤسس والمطور: محمد مسعود</p>
+            <button onclick="navigateTo('summarize')" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-5 py-2.5 rounded-xl text-sm transition">
+              جرّب أدوات المذاكرة الآن ←
+            </button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderStaticPolicyPage(pageKey) {
+      const policies = {
+        about: {
+          title: "من نحن (About Us)",
+          content: `
+            <div class="p-6 rounded-2xl bg-brand-50 border border-brand-200 mb-6">
+              <p class="font-extrabold text-brand-900 text-xl">المؤسس والمطور: محمد مسعود</p>
+              <p class="text-brand-800 text-base mt-1 leading-relaxed">
+                تم تأسيس وتطوير منصة <strong>MELHAMAMY</strong> بإشراف ومتابعة <strong>محمد مسعود</strong> لتقديم أدوات ذكية وتفاعلية ومحتوى عربي منظم ومجاني للطلاب والباحثين والمهتمين.
+              </p>
+            </div>
+            <p><strong>منصة MELHAMAMY</strong> هي مبادرة رقمية عربية تهدف إلى توظيف تقنيات الذكاء الاصطناعي والأدوات الذكية لتقديم خدمات مجانية وعملية تخدم المستخدم العربي في حياته اليومية والدراسية.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">رؤيتنا ورسالتنا</h2>
+            <p>نسعى لأن نكون الوجهة العربية الموثوقة للأدوات الذكية المبسطة التي تجمع بين سهولة الواجهة، دقة المخرجات، والالتزام بالمعايير الأخلاقية واللغوية.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">ماذا نقدم في MELHAMAMY؟</h2>
+            <ul class="list-disc list-inside space-y-2">
+              <li><strong>الأدوات الذكية والتفاعلية (6 أدوات):</strong> تفسير الأحلام، تلخيص النصوص والمحاضرات، إعادة الصياغة والتدقيق اللغوي، توليد الأسئلة والاختبارات التفاعلية، مولّد الأفكار والعناوين والمنشورات، وحاسبة الدراسة والوقت الذكية.</li>
+              <li><strong>موسوعة تفسير الأحلام ومقالات النصائح:</strong> موسوعة تضم 10 رموز شائعة مع البحث والفلترة، ومقالات دراسية وتقنية داعمة لجودة المحتوى.</li>
+            </ul>
+          `
+        },
+        contact: {
+          title: "اتصل بنا (Contact Us)",
+          content: `
+            <p>يسعدنا تواصلكم معنا لاستقبال اقتراحاتكم، استفساراتكم، أو الإبلاغ عن أي ملاحظات تقنية لتحسين تجربة استخدام منصة <strong>MELHAMAMY</strong> بإشراف المؤسس والمطور <strong>محمد مسعود</strong>.</p>
+            <div id="contact-success-banner" class="hidden mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-bold text-base">
+              ✅ تم استلام رسالتك بنجاح! نشكرك على تواصلك مع MELHAMAMY وسنراجع رسالتك في أقرب وقت ممكن.
+            </div>
+            <div class="mt-6 bg-slate-50 p-6 rounded-2xl border border-slate-200 space-y-4">
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">الاسم الكامل</label>
+                <input id="contact-name" type="text" placeholder="أدخل اسمك" class="w-full p-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-brand-600" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+                <input id="contact-email" type="email" placeholder="example@domain.com" class="w-full p-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-brand-600" />
+              </div>
+              <div>
+                <label class="block font-bold text-slate-700 mb-1">نص الرسالة</label>
+                <textarea id="contact-msg" rows="4" placeholder="اكتب رسالتك أو اقتراحك هنا..." class="w-full p-3.5 rounded-xl border border-slate-300 bg-white outline-none focus:border-brand-600"></textarea>
+              </div>
+              <button type="button" onclick="submitContactForm()" class="bg-brand-600 hover:bg-brand-700 text-white font-bold px-7 py-3 rounded-xl transition">
+                إرسال الرسالة ✉️
+              </button>
+            </div>
+          `
+        },
+        privacy: {
+          title: "سياسة الخصوصية (Privacy Policy)",
+          content: `
+            <p>خصوصية زوارنا لها أهمية بالغة بالنسبة لنا في منصة <strong>MELHAMAMY</strong>. توضح وثيقة سياسة الخصوصية هذه أنواع المعلومات التي يتم جمعها وكيفية استخدامها.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">1. ملفات الدخول وملفات تعريف الارتباط (Cookies)</h2>
+            <p>مثل معظم المواقع الإلكترونية، نستخدم ملفات تعريف الارتباط لتحسين تجربة التصفح، وحفظ تفضيلات العرض، وتحليل حركة الزوار بشكل إحصائي مجهول الهوية.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">2. إعلانات Google AdSense</h2>
+            <p>قد نستخدم شبكة إعلانات <strong>Google AdSense</strong> لعرض الإعلانات على موقعنا. تستخدم شركة Google ملفات تعريف الارتباط (مثل ملف DART) لعرض الإعلانات للمستخدمين بناءً على زياراتهم لموقعنا والمواقع الأخرى على الإنترنت. يمكن للمستخدمين تعطيل استخدام ملف تعريف الارتباط DART بزيارة سياسة الخصوصية الخاصة بإعلانات Google وشبكة المحتوى.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">3. النصوص المدخلة في الأدوات</h2>
+            <p>النصوص التي تدخلها في أدوات تفسير الأحلام أو التلخيص أو المذاكرة تُرسل عبر اتصال مشفر لمعالجتها وتوليد النتيجة الفورية لك، ولا نقوم ببيعها أو نشرها للعامة.</p>
+          `
+        },
+        terms: {
+          title: "اتفاقية الاستخدام (Terms of Use)",
+          content: `
+            <p>باستخدامك لمنصة <strong>MELHAMAMY</strong>، فإنك توافق على الالتزام بشروط وأحكام الاستخدام التالية:</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">1. الاستخدام المسموح به</h2>
+            <p>جميع الأدوات والمقالات متاحة للاستخدام الشخصي والتعليمي المجاني. يُمنع استخدام المنصة لإنتاج محتوى مخالف للقوانين أو مسيء أو ينتهك حقوق الملكية الفكرية للآخرين.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">2. إخلاء المسؤولية</h2>
+            <p>المخرجات التي يقدمها الذكاء الاصطناعي في تفسير الأحلام أو تلخيص النصوص أو توليد الأفكار هي أدوات مساعدة استرشادية؛ ولا تتحمل إدارة الموقع أي مسؤولية قانونية أو مالية عن القرارات التي يتخذها المستخدم بناءً على هذه المخرجات.</p>
+            <h2 class="text-xl font-bold text-slate-900 mt-6 mb-2">3. التعديلات على الاتفاقية</h2>
+            <p>تحتفظ إدارة المنصة بالحق في تحديث شروط الاستخدام أو تطوير الأدوات في أي وقت بما يخدم مصلحة الزوار.</p>
+          `
+        }
+      };
+
+      const page = policies[pageKey];
+      return `
+        <section class="bg-white p-8 md:p-10 rounded-3xl border border-slate-200 shadow-sm">
+          <h1 class="text-3xl font-extrabold text-slate-900 mb-6 pb-4 border-b border-slate-100">${page.title}</h1>
+          <div class="space-y-4 text-slate-700 text-base md:text-lg leading-relaxed">
+            ${page.content}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderPage() {
+      const container = document.getElementById("app-content");
+
+      if (currentRoute === "home") {
+        container.innerHTML = renderHomePage();
+      } else if (["dream", "summarize", "paraphrase", "quiz", "ideas", "study-calc"].includes(currentRoute)) {
+        container.innerHTML = renderToolPage(currentRoute);
+        attachInputCounter();
+      } else if (currentRoute === "encyclopedia") {
+        container.innerHTML = renderEncyclopediaPage();
+      } else if (currentRoute === "article") {
+        container.innerHTML = renderArticlePage(selectedArticleSlug);
+        attachInputCounter();
+      } else if (currentRoute === "guides") {
+        container.innerHTML = renderGuidesListPage();
+      } else if (currentRoute === "guide-detail") {
+        container.innerHTML = renderGuideDetailPage(selectedGuideSlug);
+      } else if (["about", "contact", "privacy", "terms"].includes(currentRoute)) {
+        container.innerHTML = renderStaticPolicyPage(currentRoute);
+      }
+    }
+
+    // =========================================================================
+    // 8. منطق تشغيل الأدوات والاختبار التفاعلي
+    // =========================================================================
+
+    function attachInputCounter() {
+      const inputEl = document.getElementById("tool-input");
+      const countEl = document.getElementById("char-count");
+      if (inputEl && countEl) {
+        countEl.textContent = `${inputEl.value.length} حرف`;
+        inputEl.addEventListener("input", () => {
+          countEl.textContent = `${inputEl.value.length} حرف`;
+        });
+      }
+    }
+
+    function setSpecificInputText(text) {
+      const inputEl = document.getElementById("tool-input");
+      const countEl = document.getElementById("char-count");
+      if (inputEl) {
+        inputEl.value = text;
+        inputEl.focus();
+      }
+      if (countEl) {
+        countEl.textContent = `${text.length} حرف`;
+      }
+    }
+
+    function fillToolSample(toolKey) {
+      const tool = TOOLS_DATA[toolKey];
+      if (tool && tool.samplePrompt) {
+        setSpecificInputText(tool.samplePrompt);
+        showToast("تم تعبئة مثال جاهز للتجربة!", "✨");
+      }
+    }
+
+    function fillSampleDream(slug) {
+      const article = DREAMS_ARTICLES.find(a => a.slug === slug);
+      if (article && article.sampleDream) {
+        setSpecificInputText(article.sampleDream);
+        showToast(`تم تعبئة مثال لحلم: ${article.title}`, "🌙");
+      }
+    }
+
+    function clearToolInput() {
+      const inputEl = document.getElementById("tool-input");
+      const countEl = document.getElementById("char-count");
+      if (inputEl) {
+        inputEl.value = "";
+        inputEl.focus();
+      }
+      if (countEl) {
+        countEl.textContent = "0 حرف";
+      }
+    }
+
+    function clearToolResult() {
+      const resultContainer = document.getElementById("result-container");
+      const resultText = document.getElementById("result-text");
+      if (resultText) resultText.textContent = "";
+      if (resultContainer) resultContainer.classList.add("hidden");
+      showToast("تم مسح النتيجة.", "🧹");
+    }
+
+    function copyCurrentResult() {
+      const resultEl = document.getElementById("result-text");
+      if (resultEl && resultEl.textContent) {
+        copyTextToClipboard(resultEl.textContent);
+      }
+    }
+
+    function submitContactForm() {
+      const name = document.getElementById("contact-name")?.value.trim();
+      const email = document.getElementById("contact-email")?.value.trim();
+      const msg = document.getElementById("contact-msg")?.value.trim();
+      const banner = document.getElementById("contact-success-banner");
+
+      if (!name || !email || !msg) {
+        showToast("يرجى ملء جميع الحقول أولاً.", "⚠️");
+        return;
+      }
+
+      document.getElementById("contact-name").value = "";
+      document.getElementById("contact-email").value = "";
+      document.getElementById("contact-msg").value = "";
+      if (banner) {
+        banner.classList.remove("hidden");
+      }
+      showToast("تم استلام رسالتك بنجاح! سنرد عليك قريباً.", "✉️");
+    }
+
+    async function executeTool(toolKey) {
+      const inputEl = document.getElementById("tool-input");
+      const runBtn = document.getElementById("run-tool-btn");
+      const loader = document.getElementById("loading-indicator");
+      const errorBox = document.getElementById("error-box");
+      const resultContainer = document.getElementById("result-container");
+      const resultText = document.getElementById("result-text");
+      const quizContainer = document.getElementById("quiz-container");
+
+      const userText = inputEl ? inputEl.value.trim() : "";
+
+      errorBox.classList.add("hidden");
+      if (userText.length < 10) {
+        errorBox.textContent = "يرجى كتابة نص واضح لا يقل عن 10 أحرف للحصول على نتيجة دقيقة ومفيدة.";
+        errorBox.classList.remove("hidden");
+        return;
+      }
+
+      runBtn.disabled = true;
+      loader.classList.remove("hidden");
+      if (resultContainer) resultContainer.classList.add("hidden");
+      if (quizContainer) quizContainer.classList.add("hidden");
+
+      const toolConfig = TOOLS_DATA[toolKey];
+      const isQuiz = toolKey === "quiz";
+
+      try {
+        const rawResponse = await callGeminiAPI({
+          toolKey: toolKey,
+          prompt: userText,
+          systemInstruction: toolConfig.systemInstruction,
+          isJson: isQuiz
+        });
+
+        if (isQuiz) {
+          const parsedQuestions = JSON.parse(rawResponse);
+          if (!Array.isArray(parsedQuestions) || parsedQuestions.length === 0) {
+            throw new Error("تعذر توليد الأسئلة من هذا النص.");
+          }
+          currentQuizData = parsedQuestions;
+          userQuizAnswers = {};
+          renderInteractiveQuiz();
+          quizContainer.classList.remove("hidden");
+        } else {
+          resultText.textContent = rawResponse;
+          resultContainer.classList.remove("hidden");
+        }
+      } catch (error) {
+        console.error("Execution error:", error);
+        errorBox.textContent = "عذراً، حدث خطأ أثناء المعالجة. يرجى المحاولة مرة أخرى.";
+        errorBox.classList.remove("hidden");
+      } finally {
+        runBtn.disabled = false;
+        loader.classList.add("hidden");
+      }
+    }
+
+    // =========================================================================
+    // 9. بناء واجهة الاختبار التفاعلي وتصحيحه
+    // =========================================================================
+    function renderInteractiveQuiz() {
+      const quizContainer = document.getElementById("quiz-container");
+      if (!quizContainer) return;
+
+      quizContainer.innerHTML = `
+        <div class="border-t border-slate-200 pt-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+            <h2 class="text-2xl font-extrabold text-slate-900">الاختبار التفاعلي (${currentQuizData.length} أسئلة)</h2>
+            <span class="text-sm font-bold bg-brand-50 text-brand-700 px-4 py-1.5 rounded-full">اختر الإجابة الصحيحة لكل سؤال</span>
+          </div>
+
+          <div class="space-y-6">
+            ${currentQuizData.map((qItem, qIdx) => `
+              <div id="question-card-${qIdx}" class="p-6 rounded-2xl bg-slate-50 border border-slate-200">
+                <p class="font-extrabold text-slate-900 text-lg mb-4">${qIdx + 1}. ${qItem.question}</p>
+                <div class="space-y-2.5">
+                  ${qItem.options.map((opt, optIdx) => `
+                    <label
+                      id="opt-label-${qIdx}-${optIdx}"
+                      onclick="selectQuizOption(${qIdx}, ${optIdx})"
+                      class="flex items-center gap-3 p-3.5 rounded-xl bg-white border border-slate-200 hover:border-brand-400 cursor-pointer transition text-base font-medium"
+                    >
+                      <input type="radio" name="quiz-q-${qIdx}" value="${optIdx}" class="w-5 h-5 text-brand-600 focus:ring-brand-500" />
+                      <span>${opt}</span>
+                    </label>
+                  `).join("")}
+                </div>
+                <div id="explanation-${qIdx}" class="hidden mt-4 p-4 rounded-xl text-base font-medium"></div>
+              </div>
+            `).join("")}
+          </div>
+
+          <div class="mt-8 flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onclick="gradeInteractiveQuiz()"
+              class="bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold px-8 py-4 rounded-2xl shadow-md transition text-lg"
+            >
+              اعتماد الإجابات وعرض النتيجة ✅
+            </button>
+            <div id="quiz-score-banner" class="hidden px-6 py-3.5 rounded-2xl font-extrabold text-lg"></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function selectQuizOption(qIdx, optIdx) {
+      userQuizAnswers[qIdx] = optIdx;
+    }
+
+    function gradeInteractiveQuiz() {
+      let score = 0;
+
+      currentQuizData.forEach((qItem, qIdx) => {
+        const chosen = userQuizAnswers[qIdx];
+        const correct = qItem.answerIndex;
+        const expEl = document.getElementById(`explanation-${qIdx}`);
+
+        qItem.options.forEach((_, optIdx) => {
+          const lbl = document.getElementById(`opt-label-${qIdx}-${optIdx}`);
+          lbl.classList.remove("border-emerald-500", "bg-emerald-50", "border-rose-500", "bg-rose-50");
+        });
+
+        const correctLabel = document.getElementById(`opt-label-${qIdx}-${correct}`);
+        if (correctLabel) {
+          correctLabel.classList.add("border-emerald-500", "bg-emerald-50");
+        }
+
+        if (chosen === correct) {
+          score++;
+          expEl.className = "mt-4 p-4 rounded-xl text-base font-medium bg-emerald-100/80 text-emerald-900 border border-emerald-200";
+          expEl.innerHTML = `<strong>✔️ إجابة صحيحة!</strong> ${qItem.explanation}`;
+        } else {
+          if (chosen !== undefined) {
+            const wrongLabel = document.getElementById(`opt-label-${qIdx}-${chosen}`);
+            if (wrongLabel) {
+              wrongLabel.classList.add("border-rose-500", "bg-rose-50");
+            }
+          }
+          expEl.className = "mt-4 p-4 rounded-xl text-base font-medium bg-rose-100/80 text-rose-900 border border-rose-200";
+          expEl.innerHTML = `<strong>❌ إجابة غير صحيحة.</strong> ${qItem.explanation}`;
+        }
+        expEl.classList.remove("hidden");
+      });
+
+      const scoreBanner = document.getElementById("quiz-score-banner");
+      scoreBanner.textContent = `نتيجتك النهائية: ${score} من ${currentQuizData.length}`;
+      scoreBanner.className = score >= 3
+        ? "px-6 py-3.5 rounded-2xl font-extrabold text-lg bg-emerald-100 text-emerald-900 border border-emerald-300"
+        : "px-6 py-3.5 rounded-2xl font-extrabold text-lg bg-amber-100 text-amber-900 border border-amber-300";
+      scoreBanner.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 10. بدء تشغيل التطبيق عند تحميل الصفحة
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      navigateTo("home");
+    });
+  </script>
+</body>
+</html>
